@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DAT mass upload</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23006547'/%3E%3Cpath d='M7 16h16M17 9l7 7-7 7' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>DAT mass upload</h1><button id="again" class="text light" type="button" hidden>Start over</button></div>
+  <p id="error" role="alert" hidden></p>
+  <label class="sign" for="file">
+    <span class="big">Drop your load screenshot here</span>
+    <span>or press Ctrl+V to paste it</span>
+    <span class="pickfile">Choose a file</span>
+    <input id="file" type="file" accept="image/*" multiple>
+  </label>
+  <ol class="steps"><li>Drop in a screenshot of your open loads</li><li>Tick any that are Van and choose the date</li><li>Download the file and upload it to DAT</li></ol>
+  <p class="private">Your screenshot stays on this computer. Nothing is sent or saved anywhere.</p>
+</header>
+<main id="work" hidden>
+  <section id="shots" aria-label="Your screenshot"></section>
+  <div class="answers">
+    <section aria-labelledby="q1">
+      <h2 id="q1"></h2><p id="q1sub" class="hint"></p>
+      <div id="reading" hidden><div class="track"><div id="bar"></div></div><p>This takes a few seconds. You can choose the date while you wait.</p></div>
+      <p id="unsure" class="warn" hidden>It wasn't clear where each load starts and ends on this screen. Check every load against your screenshot.</p>
+      <ol id="loads"></ol>
+      <p id="left" class="hint" hidden></p>
+      <div id="more" class="row"><label class="text" for="file2">Add another screenshot<input id="file2" type="file" accept="image/*" multiple></label><button id="add" class="text" type="button">Add a load by hand</button></div>
+    </section>
+    <section id="when" aria-labelledby="q2">
+      <h2 id="q2">What date should these post?</h2>
+      <div class="days"><button id="d-today" type="button"><b>Today</b><span id="t0"></span></button><button id="d-tomorrow" type="button"><b>Tomorrow</b><span id="t1"></span></button><button id="d-pick" type="button"><b>Another date</b><span>Choose the day</span></button></div>
+      <div id="dates" class="fields" hidden><div class="field"><label for="start">Post on</label><input id="start" type="date"></div><div class="field"><label for="end">Last day (optional)</label><input id="end" type="date"></div></div>
+    </section>
+  </div>
+</main>
+<footer id="foot" hidden><div><p aria-live="polite"><b id="sum"></b><span id="sub"></span></p><button id="get" type="button" aria-describedby="sum">Download DAT file</button></div></footer>
+<datalist id="suggest"></datalist>
+<script>/*RULES*/</script>
+<!--DATA-->
+<script>/*TESSERACT*/</script>
+<script>/*PARSER*/
+/*READER*/
+/*APP*/</script>
+</body>
+</html>

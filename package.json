@@ -1,0 +1,19 @@
+{
+  "name": "dat-mass-upload",
+  "version": "1.0.0",
+  "description": "Screenshot of open loads in, DAT bulk upload file out.",
+  "scripts": {
+    "build": "node build.js",
+    "test": "test/all.sh"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@fontsource/overpass": "^6.0.1",
+    "@fontsource/roboto": "^6.0.1",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "all-the-cities": "^3.1.0",
+    "tesseract.js": "^7.0.0",
+    "zipcodes": "^8.0.0"
+  },
+  "private": true
+}
