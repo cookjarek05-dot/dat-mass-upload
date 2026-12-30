@@ -10,9 +10,13 @@
   "devDependencies": {
     "@fontsource/overpass": "^6.0.1",
     "@fontsource/roboto": "^6.0.1",
+    "@fontsource/saira-stencil-one": "^6.0.1",
+    "@fontsource/stardos-stencil": "^6.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "all-the-cities": "^3.1.0",
+    "opentype.js": "^2.0.2",
     "tesseract.js": "^7.0.0",
+    "wawoff2": "^2.0.1",
     "zipcodes": "^8.0.0"
   },
   "private": true

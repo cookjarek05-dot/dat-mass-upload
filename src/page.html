@@ -4,34 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f96302">
 <title>DAT mass upload</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23006547'/%3E%3Cpath d='M7 16h16M17 9l7 7-7 7' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="48x48" href="/*ICON48*/">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/*ICONSVG*/">
+<link rel="apple-touch-icon" href="/*ICON180*/">
 <style>/*FONTS*/
 /*CSS*/</style>
 </head>
-<body>
+<body class="intro">
+<svg class="defs" aria-hidden="true" focusable="false"><defs>
+/*ART*/
+</defs></svg>
+
+<div id="app">
 <header>
-  <div class="top"><h1>DAT mass upload</h1><button id="again" class="text light" type="button" hidden>Start over</button></div>
+  <div class="top">
+    <svg class="tile" aria-hidden="true"><use href="#hd"/></svg>
+    <h1>DAT mass upload</h1><span class="acct">Home Depot loads</span>
+    <button id="again" class="text light" type="button" hidden>Start over</button>
+  </div>
   <p id="error" role="alert" hidden></p>
-  <label class="sign" for="file">
-    <span class="big">Drop your load screenshot here</span>
-    <span>or press Ctrl+V to paste it</span>
-    <span class="pickfile">Choose a file</span>
-    <input id="file" type="file" accept="image/*" multiple>
-  </label>
-  <ol class="steps"><li>Drop in a screenshot of your open loads</li><li>Tick any that are Van and choose the date</li><li>Download the file and upload it to DAT</li></ol>
-  <p class="private">Your screenshot stays on this computer. Nothing is sent or saved anywhere.</p>
+  <section class="yard" aria-label="Add your screenshot">
+    <div class="wall">
+      <div class="dock paste">
+        <div class="sign"><b>Dock 1</b><span>Paste</span><i class="lamp"></i></div>
+        <div class="bay">
+          <div id="paste" contenteditable="true" role="textbox" aria-label="Paste your screenshot here" aria-describedby="pastehelp" inputmode="none" spellcheck="false" autocorrect="off" data-gramm="false" data-enable-grammarly="false"></div>
+          <div class="inside">
+            <svg class="pic" aria-hidden="true"><use href="#clip"/></svg>
+            <p class="big"><span class="touch">Copied your screenshot?</span><span class="off">Click here, then press <kbd class="key">Ctrl+V</kbd></span><span class="on">Ready. Press <kbd class="key">Ctrl+V</kbd> now<i class="caret"></i></span></p>
+            <p class="touch">Tap the button to paste it here.</p>
+            <p id="pastehelp">Pastes the screenshot you just took of your open loads. You can also right-click and choose Paste, or drag a picture in.</p>
+            <button id="pastebtn" type="button" class="solid" hidden>Paste it for me</button>
+          </div>
+          <div class="roll"></div>
+        </div>
+      </div>
+      <div class="dock pick">
+        <div class="sign"><b>Dock 2</b><span>File</span><i class="lamp"></i></div>
+        <div class="bay">
+          <div class="inside">
+            <svg class="pic" aria-hidden="true"><use href="#carton"/></svg>
+            <p class="big">Saved it as a picture?</p>
+            <p>Find it on your computer.</p>
+            <label class="solid" for="file">Choose a file<input id="file" type="file" accept="image/*" multiple></label>
+          </div>
+          <div class="roll"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ground" aria-hidden="true">
+      <svg class="prop lift"><use href="#forklift"/></svg><svg class="prop stack"><use href="#pallet"/></svg><svg class="prop cone"><use href="#cone"/></svg><svg class="prop cone two"><use href="#cone"/></svg>
+      <div class="street"><svg class="rig pass" viewBox="0 0 580 152"><use href="#rig"/></svg><svg class="rig pass late" viewBox="0 0 580 152"><use href="#rig"/></svg></div>
+    </div>
+  </section>
 </header>
+<section class="how" aria-label="How it works">
+  <ol class="steps">
+    <li><svg aria-hidden="true"><use href="#clip"/></svg><div><b>Paste your open loads</b><span>A screenshot with origin and destination showing</span></div></li>
+    <li><svg class="wide" viewBox="0 0 580 152" aria-hidden="true"><use href="#rig"/></svg><div><b>Tick the Vans, pick the date</b><span>Everything else posts as Power Only</span></div></li>
+    <li><svg aria-hidden="true"><use href="#sheet"/></svg><div><b>Download and upload to DAT</b><span>The file is ready to go as it is</span></div></li>
+  </ol>
+  <p class="private">Your screenshot stays on this computer. Nothing is sent or saved anywhere.</p>
+  <p class="private">Internal dispatch tool for our Home Depot loads. Not an official Home Depot website.</p>
+</section>
+
 <main id="work" hidden>
   <section id="shots" aria-label="Your screenshot"></section>
   <div class="answers">
     <section aria-labelledby="q1">
       <h2 id="q1"></h2><p id="q1sub" class="hint"></p>
-      <div id="reading" hidden><div class="track"><div id="bar"></div></div><p>This takes a few seconds. You can choose the date while you wait.</p></div>
+      <div id="reading" hidden><div class="road"><svg class="rig" viewBox="0 0 580 152" aria-hidden="true"><use href="#rig"/></svg></div><p>Loading your freight. You can choose the date while you wait.</p></div>
       <p id="unsure" class="warn" hidden>It wasn't clear where each load starts and ends on this screen. Check every load against your screenshot.</p>
       <ol id="loads"></ol>
       <p id="left" class="hint" hidden></p>
-      <div id="more" class="row"><label class="text" for="file2">Add another screenshot<input id="file2" type="file" accept="image/*" multiple></label><button id="add" class="text" type="button">Add a load by hand</button></div>
+      <div id="more"><p>More loads? Press <kbd class="key">Ctrl+V</kbd> again, or</p><label class="text" for="file2">choose a file<input id="file2" type="file" accept="image/*" multiple></label><button id="add" class="text" type="button">add one by hand</button></div>
     </section>
     <section id="when" aria-labelledby="q2">
       <h2 id="q2">What date should these post?</h2>
@@ -40,8 +88,36 @@
     </section>
   </div>
 </main>
-<footer id="foot" hidden><div><p aria-live="polite"><b id="sum"></b><span id="sub"></span></p><button id="get" type="button" aria-describedby="sum">Download DAT file</button></div></footer>
+<footer id="foot" hidden><div id="convoy" aria-hidden="true"></div><div class="bar"><p aria-live="polite"><b id="sum"></b><span id="sub"></span></p><button id="get" type="button" aria-describedby="sum">Download DAT file</button></div></footer>
 <datalist id="suggest"></datalist>
+</div>
+
+<div id="splash">
+  <div class="scene">
+    <div class="sun"></div>
+    <svg class="far" aria-hidden="true" viewBox="0 0 3200 260" preserveAspectRatio="xMinYMax slice"><use href="#skyline" width="1600" height="260"/><use href="#skyline" x="1600" width="1600" height="260"/></svg>
+    <svg class="near" aria-hidden="true" viewBox="0 0 3200 200" preserveAspectRatio="xMinYMax slice"><use href="#yardline" width="1600" height="200"/><use href="#yardline" x="1600" width="1600" height="200"/></svg>
+    <div class="tarmac"><div class="dashes"></div></div>
+  </div>
+  <div class="hoist" id="hoist" aria-hidden="true"><i></i><i></i><b></b></div>
+  <div id="hdsign"><svg role="img" aria-label="The Home Depot"><use href="#hd"/></svg></div>
+  <div class="hello">
+    <p class="name">DAT mass upload</p>
+    <button id="open" type="button">Open</button>
+  </div>
+  <p class="fine">Internal dispatch tool for our Home Depot loads. Not an official Home Depot website.</p>
+  <svg id="truck" class="rig" viewBox="0 0 580 152" aria-hidden="true">
+    <defs><linearGradient id="beam"><stop stop-color="#fff3c4" stop-opacity=".95"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
+    <path id="beams" fill="url(#beam)" d="M560 90 900 40v110L560 106z" opacity="0"/>
+    <g id="hull"><use href="#trailer-body" width="410" height="160"/><svg id="decal" x="162" y="18" width="84" height="84" viewBox="0 0 100 100" visibility="hidden"><use href="#hd-shapes"/></svg><use href="#tractor-body" x="330" width="250" height="160"/></g>
+    <g id="wheels"><g class="w" data-x="52"><use href="#wheel" x="-18" y="-18" width="36" height="36"/></g><g class="w" data-x="92"><use href="#wheel" x="-18" y="-18" width="36" height="36"/></g><g class="w" data-x="352"><use href="#wheel" x="-18" y="-18" width="36" height="36"/></g><g class="w" data-x="390"><use href="#wheel" x="-18" y="-18" width="36" height="36"/></g><g class="w" data-x="535"><use href="#wheel" x="-18" y="-18" width="36" height="36"/></g></g>
+  </svg>
+  <div id="ring"></div>
+</div>
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>/*INTRO*/</script>
 <script>/*RULES*/</script>
 <!--DATA-->
 <script>/*TESSERACT*/</script>

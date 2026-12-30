@@ -1,0 +1,30 @@
+<symbol id="wheel" viewBox="-18 -18 36 36" overflow="visible"><circle r="17" fill="#17130f"/><circle r="16" fill="none" stroke="#3a322b" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle r="10.4" fill="#d9dcdf"/><circle r="10.4" fill="none" stroke="#8d9399" stroke-width="1.4"/><circle r="4.2" fill="#8d9399"/><g fill="#5c6268"><circle cx="0" cy="-7.2" r="1.35"/><circle cx="6.24" cy="-3.6" r="1.35"/><circle cx="6.24" cy="3.6" r="1.35"/><circle cx="0" cy="7.2" r="1.35"/><circle cx="-6.24" cy="3.6" r="1.35"/><circle cx="-6.24" cy="-3.6" r="1.35"/></g><path d="M0 -4.2V-9.6" stroke="#5c6268" stroke-width="1.6"/></symbol>
+<symbol id="trailer-body" viewBox="0 0 410 160" overflow="visible">
+<path fill="#241d17" d="M8 118h392v7H8z"/><path fill="#241d17" d="M26 124h92l-6 10H34z"/>
+<path fill="#fff" d="M4 12a5 5 0 0 1 5-5h390a5 5 0 0 1 5 5v106H4z"/>
+<path fill="#e6e8ea" d="M4 12a5 5 0 0 1 5-5h390a5 5 0 0 1 5 5v3H4z"/>
+<g stroke="#e9ebed" stroke-width="1.6"><path d="M34 16v90M64 16v90M94 16v90M124 16v90M154 16v90M184 16v90M214 16v90M244 16v90M274 16v90M304 16v90M334 16v90M364 16v90M390 16v90"/></g>
+<path fill="#f96302" d="M4 104h400v14H4z"/><path fill="#d44f00" d="M4 114h400v4H4z"/>
+<g fill="#fff"><path d="M14 106.5h14v4H14zM58 106.5h14v4H58zM102 106.5h14v4h-14zM290 106.5h14v4h-14zM334 106.5h14v4h-14zM378 106.5h14v4h-14z"/></g>
+<path fill="#241d17" d="M4 9.5 7 7v111H4z"/><path fill="#ffb000" d="M12 9h7v2.6h-7zM196 9h7v2.6h-7zM388 9h7v2.6h-7z"/><path fill="#e2231a" d="M0 108h4v8H0z"/>
+<path fill="#4b423a" d="M286 125h5v20h-5zM298 125h5v20h-5zM282 144h12v4h-12zM295 144h12v4h-12z"/><path fill="#17130f" d="M22 124h3v24h-3z"/>
+<path fill="#5b5148" d="M132 122h146v13a4 4 0 0 1-4 4H140a4 4 0 0 1-4-3z" opacity=".92"/><path fill="#6d6259" d="M132 122h146v3H132z"/>
+</symbol>
+<symbol id="tractor-body" viewBox="330 0 250 160" overflow="visible">
+<path fill="#241d17" d="M334 117h226v9H334z"/><path fill="#3a322b" d="M346 111h46l6 6h-58z"/>
+<path fill="#c9cdd1" d="M404 6a3.4 3.4 0 0 1 6.8 0v108H404z"/><path fill="#8d9399" d="M404 30h6.8v2H404zM404 60h6.8v2H404z"/><path fill="#17130f" d="M404 3.2 411 .6v4h-7z"/>
+<path fill="#f96302" d="M412 120V34q0-17 15-20l36-3q15-1 22 15l15 33 13 5 40 7q11 2 12 13l2 27q0 9-8 9z"/>
+<path fill="#d44f00" d="M412 104h154l1 7q0 9-8 9H412z"/><path fill="#ff8433" d="M427 14l36-3q15-1 22 15l1.6 3.4q-9-9-24-8l-36 3q-9 1-14.600 7 1.500-15 15-17.400z"/>
+<path fill="#1c2a33" d="M455 39q0-4 4-4h20q3 0 4.500 3l10 23q1 3-2 3h-33.500q-3 0-3-3z"/><path fill="#5f7c8c" d="M461 38h9l-11 23h-1q-1 0-1-1V42q0-4 4-4z" opacity=".75"/><path fill="#f96302" d="M479.500 35h3.600l12.600 29h-3.600z"/>
+<rect x="420" y="42" width="21" height="15" rx="3.500" fill="#1c2a33"/><path fill="#5f7c8c" d="M423 45h7l-6 9h-1z" opacity=".75"/>
+<path fill="none" stroke="#b84300" stroke-width="1.500" d="M448 24v92M451 68v44h44V68M513 66l-6 50M516 80h42"/>
+<path fill="#fff" d="M455.500 74h9v2.600h-9z"/><path fill="#fff" d="M412 84h36v5h-36zM451 84h44v5h-44zM498 84h11.500l-.6 5H498z"/>
+<path fill="#17130f" d="M503 44h4.500a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H505a2 2 0 0 1-2-2z"/><path stroke="#17130f" stroke-width="2" d="M492 50h12"/>
+<rect x="418" y="106" width="66" height="23" rx="9" fill="#c9cdd1"/><path fill="#fff" d="M424 109h54a3 3 0 0 1 0 4h-54a3 3 0 0 1 0-4z" opacity=".8"/><path fill="#8d9399" d="M432 106h3.500v23H432zM466 106h3.500v23H466z"/>
+<path fill="#3a322b" d="M488 112h15v4h-15zM488 122h13v4h-13z"/>
+<path fill="#241d17" d="M509 124a26 26 0 0 1 52 0h-5a21 21 0 0 0-42 0z"/>
+<path fill="#c9cdd1" d="M560 78h6.500q1.500 0 1.700 2l1.600 28q.1 3-2.800 3h-5z"/><path stroke="#8d9399" stroke-width="1.300" d="M561 84h7M561.300 89h7M561.500 94h7M561.800 99h7M562 104h7"/>
+<path fill="#e4e7ea" d="M553 113h17a3 3 0 0 1 3 3v9a4 4 0 0 1-4 4h-13z"/><path fill="#9aa0a6" d="M554 122h19v3a4 4 0 0 1-4 4h-13z"/>
+<path class="headlight" fill="#fff3c4" d="M551 92h8.500l.8 11H551q-3 0-3-3v-5q0-3 3-3z"/><path fill="#ffb000" d="M543 94h3.500v7H543z"/>
+<g fill="#ffb000"><circle cx="438" cy="12.500" r="2"/><circle cx="450" cy="11.500" r="2"/><circle cx="462" cy="10.800" r="2"/></g>
+</symbol>

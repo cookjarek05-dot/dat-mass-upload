@@ -1,0 +1,3 @@
+// Makes the PNG copies of the tab icon from src/art/favicon.svg (needs Playwright). Only run this if the icon changes.
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),s=fs.readFileSync('src/art/favicon.svg','utf8');
+for(const [n,bg,pad] of [[48,'transparent',0],[180,'#fff',22]]){const p=await b.newPage({viewport:{width:n,height:n}});await p.setContent(`<body style="margin:0;background:${bg}"><div style="padding:${pad}px;box-sizing:border-box;width:${n}px;height:${n}px">${s.replace('<svg','<svg style="display:block;width:100%;height:100%"')}</div>`);await p.screenshot({path:`src/art/icon-${n}.png`,omitBackground:true})}await b.close()})();
