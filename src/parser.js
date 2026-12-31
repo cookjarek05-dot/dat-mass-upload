@@ -365,18 +365,23 @@ function isSkipped(l, rules) {
   return rules.skip.some(([o, d]) => hit(l.origin, o) && hit(l.dest, d));
 }
 const mdY = d => `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
-function buildCsv(loads, start, end, rules) {
+// Comments: plain keyboard characters on one line, whatever was typed or pasted in.
+const PLAIN = { "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-", "\u2026": "...", "\u2022": "", "\u00a0": " ", "\u00bd": "1/2", "\u00bc": "1/4", "\u00be": "3/4", "\u00d7": "x" };
+const cleanNote = s => (s || "").replace(/[^\x00-\x7f]/g, c => PLAIN[c] ?? c).normalize("NFD").replace(/\s*[\r\n]+\s*/g, "\n").trim().replace(/([.,;:!?-]?)\n/g, (_, p) => (p || ",") + " ").replace(/\t/g, " ").replace(/[^\x20-\x7e]/g, "").replace(/ {2,}/g, " ").trim();
+const commentFor = (l, notes) => [l.ready && "READY NOW", cleanNote(notes)].filter(Boolean).join(" - ");
+const cell = v => /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+function buildCsv(loads, start, end, rules, notes) {
   const bad = [];
   if (!loads.length) bad.push("There are no loads to post.");
   if (!(start && end) || end < start) bad.push("The dates are not right.");
   const rows = loads.map((l, i) => {
     const o = swapped(l.origin, rules), d = swapped(l.dest, rules);
     for (const p of [o, d]) if (!/^[A-Za-z][A-Za-z .'\-]*$/.test(p.city) || !STATE_SET.has(p.state)) bad.push(`Load ${i + 1} has a city that needs fixing.`);
-    return [mdY(start), mdY(end), rules.length, rules.weight, rules.size, l.van ? "V" : "PO", rules.privateNetwork, "", "", "", rules.datLoadboard, "", "", "", rules.contact, o.city, o.state, "", d.city, d.state, "", "", "", ""];
+    return [mdY(start), mdY(end), rules.length, rules.weight, rules.size, l.van ? "V" : "PO", rules.privateNetwork, "", "", "", rules.datLoadboard, "", "", "", rules.contact, o.city, o.state, "", d.city, d.state, "", commentFor(l, notes), "", ""];
   });
-  if (rows.some(r => r.length !== 24 || r.some(c => /[",\r\n]|[^\x20-\x7e]/.test(c)))) bad.push("A row came out in the wrong format.");
+  if (rows.some(r => r.length !== 24 || r.some((c, i) => (i === 21 ? /[^\x20-\x7e]/ : /[",]|[^\x20-\x7e]/).test(c)))) bad.push("A row came out in the wrong format.");
   if (bad.length) return { errors: [...new Set(bad)] };
   const p2 = n => String(n).padStart(2, "0");
-  return { errors: [], text: [HEADER, ...rows.map(r => r.join(","))].join("\r\n") + "\r\n", name: `dat_upload_${p2(start.getMonth() + 1)}${p2(start.getDate())}${start.getFullYear()}.csv` };
+  return { errors: [], text: [HEADER, ...rows.map(r => r.map(cell).join(","))].join("\r\n") + "\r\n", name: `dat_upload_${p2(start.getMonth() + 1)}${p2(start.getDate())}${start.getFullYear()}.csv` };
 }
-if (typeof module !== "undefined") module.exports = { makeCities, parseLoads, wordsFromText, parseCityState, buildCsv, swapped, isSkipped, HEADER };
+if (typeof module !== "undefined") module.exports = { cleanNote, commentFor, makeCities, parseLoads, wordsFromText, parseCityState, buildCsv, swapped, isSkipped, HEADER };

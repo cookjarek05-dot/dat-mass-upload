@@ -2,7 +2,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');con
 (async()=>{
  const dir=require('os').tmpdir()+'/dat-tests/shots';fs.mkdirSync(dir,{recursive:true});
  const b=await chromium.launch(), only=process.argv.slice(2);let bad=0;
- const page=await b.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('request',r=>{if(/^http/.test(r.url()))errs.push('network: '+r.url())});
+ const page=await b.newPage();const errs=[];if(process.env.BASIC)await page.addInitScript('delete window.WebAssembly'); // BASIC=1: the reader locked-down computers get
+page.on('pageerror',e=>errs.push(e.message));page.on('request',r=>{if(/^http/.test(r.url()))errs.push('network: '+r.url())});
  await page.goto('file://'+path.resolve('index.html'));
  for(const [n,m] of Object.entries(mocks)) for(const dpr of [1,1.5]){ if(only.length&&!only.includes(n))continue;
   const c=await b.newContext({deviceScaleFactor:dpr,viewport:{width:m.w,height:300}}),p=await c.newPage();await p.setContent(m.html);const f=`${dir}/${n}-${dpr}.png`;await p.screenshot({path:f,fullPage:true});await c.close();

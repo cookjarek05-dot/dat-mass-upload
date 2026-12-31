@@ -14,8 +14,10 @@
     "@fontsource/stardos-stencil": "^6.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "all-the-cities": "^3.1.0",
+    "binaryen": "^134.0.0",
+    "fflate": "^0.8.4",
     "opentype.js": "^2.0.2",
-    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0",
     "wawoff2": "^2.0.1",
     "zipcodes": "^8.0.0"
   },

@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const cities = makeCities($("cities").textContent, $("big").textContent);
-const fresh = () => ({ shots: [], loads: [], left: [], start: null, end: null, day: "", reading: 0, sure: true, editing: null, saved: null, error: "" });
+const fresh = () => ({ shots: [], loads: [], left: [], start: null, end: null, day: "", reading: 0, sure: true, editing: null, saved: null, error: "", since: 0, stuck: null, notes: "" });
 let S = fresh(), nextId = 1;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); for (const k of kids.flat()) if (k != null && k !== false) n.append(k); return n; };
 const icon = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ico"); s.setAttribute("aria-hidden", "true"); const p = document.createElementNS(s.namespaceURI, "path"); p.setAttribute("d", d); s.append(p); return s; };
@@ -23,28 +23,54 @@ const day0 = (add = 0) => { const d = new Date(); return new Date(d.getFullYear(
 const long = d => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
 // ---- Taking in screenshots ---------------------------------------------------
+const WHY = {
+  nofile: "That file couldn't be opened. If it's in OneDrive or on a shared drive, save a copy to your desktop first. Or paste the screenshot instead.",
+  notpicture: "That file isn't a picture. Use a screenshot (PNG or JPG).",
+  wrongkind: "That kind of picture can't be opened here. Save it as PNG or JPG, or paste the screenshot instead.",
+  badpicture: "That picture is damaged or didn't finish saving. Take the screenshot again and paste it.",
+  scrambled: "A privacy setting in this browser scrambles pictures, so this one can't be read. Type the loads in from your screenshot below.",
+  noreader: "This computer is blocking the part that reads pictures. Type the loads in from your screenshot below. Everything else works the same.",
+  noloads: "No loads found in that picture. Make sure the origin and destination columns are showing, zoom your TMS in a bit, and take it again.",
+  other: "Something went wrong reading that picture. Type the loads in from your screenshot below, or try again.",
+};
 async function takeImages(files) {
   Intro.skip();
-  const imgs = [...files].filter(f => f.type.startsWith("image/"));
-  if (!imgs.length) { S.error = "That file isn't a picture. Use a screenshot (PNG or JPG)."; return render(); }
-  S.error = ""; S.saved = null; S.reading += imgs.length; const run = S; render();
-  for (const f of imgs) {
+  const list = [...files]; if (!list.length) return;
+  S.error = ""; S.stuck = null; S.saved = null; S.reading += list.length; S.since = Date.now(); const run = S; render(); const clock = setInterval(slowly, 1000);
+  for (const f of list) {
+    let seen = null;
     try {
-      const shot = await readScreenshot(f, p => { $("reading").firstElementChild.style.setProperty("--p", Math.round(4 + p * 96)); });
+      seen = await lookAt(f); if (run !== S) return;
+      if (seen.scrambled) throw Object.assign(new Error("picture was scrambled"), { kind: "scrambled" });
+      const shot = await readScreenshot(seen, p => { $("reading").firstElementChild.style.setProperty("--p", Math.round(4 + p * 96)); });
       if (run !== S) return;
       const r = parseLoads(shot.words, cities);
+      if (!r.loads.length) throw Object.assign(new Error(`${seen.lines.length} lines, ${shot.words.length} words, no loads`), { kind: "noloads" });
       shot.id = S.shots.length; S.shots.push(shot); shot.found = r.loads.length;
-      if (!r.loads.length) S.error = "No loads found in that picture. Make sure the origin and destination columns are showing, zoom your TMS in a bit, and take it again.";
       await secondLook(shot, r); if (run !== S) return;
       if (r.sure === false) S.sure = false;
       addLoads(r.loads, shot.id);
     } catch (e) {
-      console.error(e); if (run !== S) return;
-      S.error = "That picture couldn't be read. Try again in an up-to-date Chrome or Edge.";
+      console.warn(e); if (run !== S) return;
+      const kind = WHY[e?.kind] ? e.kind : "other"; S.error = WHY[kind];
+      S.stuck = { seen: seen?.image ? seen : null, about: `${kind}: ${e?.message || e}${seen?.image ? ` | picture ${seen.image.width}x${seen.image.height}` : ""} | file type ${f.type || "none"}` };
+      // The picture is fine but this computer can't read it: go straight to typing it in.
+      if (seen?.image && kind !== "noloads") byHand();
     }
     S.reading--; render();
   }
+  clearInterval(clock);
 }
+// Shows the screenshot with one row to fill in for each line that looks like a load.
+function byHand() {
+  const { seen } = S.stuck; if (!seen) return; S.stuck.seen = null;
+  const shot = { image: seen.image, words: [], id: S.shots.length, found: 1, full: true }; S.shots.push(shot);
+  const none = () => ({ city: "", state: "", how: "missing" }), rows = seen.lines.filter(l => l.cells.length > 2), fits = rows.length > 0 && rows.length <= 30;
+  addLoads(fits ? rows.map(l => ({ origin: none(), dest: none(), y0: l.y0, y1: l.y1, typed: true })) : [{ origin: none(), dest: none(), manual: true }], fits ? shot.id : null);
+}
+function slowly() { $("wait").textContent = S.reading && Date.now() - S.since > 12000 ? "This computer's security settings make reading slower, so this can take a minute or two. Keep this tab open. You can choose the date while you wait." : "Loading your freight. You can choose the date while you wait."; }
+// Something to send whoever looks after this page. Nothing about the loads is in it.
+const details = () => [`DAT mass upload ${PAGE_VERSION}, ${location.protocol === "file:" ? "saved copy" : "website"}`, S.stuck?.about, `reader: ${Reader.how || "none"}`, ...[...new Set(Reader.trouble)].map(t => `- ${t}`), navigator.userAgent, `screen ${screen.width}x${screen.height} at ${devicePixelRatio}x`].filter(Boolean).join("\n");
 // Before asking a person about an unclear city, zoom in on that spot and read it again.
 async function secondLook(shot, r) {
   const H = r.textHeight, clear = side => r.loads.filter(l => !needs(l[side])).map(l => l[side].box);
@@ -59,7 +85,7 @@ async function secondLook(shot, r) {
   }
 }
 function addLoads(list, shot) {
-  for (const l of list) { l.id = nextId++; l.van = false; l.shot = shot; place(l); }
+  for (const l of list) { l.id = nextId++; l.van = false; l.ready = false; l.shot = shot; place(l); }
 }
 // Lanes on the never-post list are set aside, everything else goes on the list.
 function place(l) {
@@ -102,7 +128,7 @@ function editor(l, asking) {
   const sides = asking && !l.manual ? ["origin", "dest"].filter(s => needs(l[s])) : ["origin", "dest"];
   const note = el("p", { className: "note", role: "alert" });
   const form = el("form", { className: "editor", noValidate: true },
-    el("p", { className: "ask", textContent: l.manual ? "Type in the load" : asking ? "Part of this load wasn't clear. What does it say?" : "Fix this load" }),
+    el("p", { className: "ask", textContent: l.manual ? "Type in the load" : l.typed && asking ? "Type what this line says" : asking ? "Part of this load wasn't clear. What does it say?" : "Fix this load" }),
     l.shot != null && crop(l),
     el("div", { className: "fields" }, sides.map(s => cityInput(l, s)), el("button", { className: "solid", textContent: "Save" })),
     note,
@@ -126,11 +152,12 @@ function loadRow(l, i) {
   const asking = open(l), li = el("li", { className: `load${asking ? " asking" : ""}${l.van ? " van" : ""}${S.just === l.id ? " just" : ""}` });
   li.onmouseenter = () => hot(l.id, true); li.onmouseleave = () => hot(l.id, false);
   if (asking || S.editing === l.id) { li.append(el("span", { className: "num", textContent: i + 1 }), editor(l, asking)); return li; }
-  const box = el("input", { type: "checkbox", id: `van-${l.id}`, checked: l.van, onchange: () => { l.van = box.checked; S.saved = null; S.just = l.id; render(); S.just = null; $(`van-${l.id}`)?.focus(); } });
-  box.setAttribute("aria-label", `Load ${i + 1}, ${l.origin.city} to ${l.dest.city}, is Van`);
-  li.append(el("label", { htmlFor: box.id }, el("span", { className: "num", textContent: i + 1 }),
-    el("span", { className: "lane" }, placeName(l.origin), icon(ARROW), placeName(l.dest)), box,
-    el("span", { className: "kind" }, rig(l.van, true), l.van ? "Van" : "Power Only")),
+  const tick = (key, what) => { const id = `${key}-${l.id}`, box = el("input", { type: "checkbox", id, checked: l[key], onchange: () => { l[key] = box.checked; S.saved = null; S.just = key === "van" ? l.id : null; render(); S.just = null; $(id)?.focus(); } }); box.setAttribute("aria-label", `Load ${i + 1}, ${l.origin.city} to ${l.dest.city}, ${what}`); return box; };
+  if (l.ready) li.classList.add("ready");
+  li.append(el("span", { className: "num", textContent: i + 1 }),
+    el("span", { className: "lane" }, placeName(l.origin), icon(ARROW), placeName(l.dest)),
+    el("label", { className: "tick now", htmlFor: `ready-${l.id}` }, tick("ready", "is ready now"), "Ready now"),
+    el("label", { className: "tick", htmlFor: `van-${l.id}` }, tick("van", "is Van"), el("span", { className: "kind" }, rig(l.van, true), l.van ? "Van" : "Power Only")),
     (() => { const b = el("button", { type: "button", className: "edit", title: "Fix this load", onclick: () => { S.editing = l.id; render(); $(`origin-${l.id}`)?.focus(); } }, icon(PENCIL)); b.setAttribute("aria-label", `Fix load ${i + 1}`); return b; })());
   return li;
 }
@@ -150,9 +177,9 @@ function shotView(shot) {
   for (const { l, n } of mine) {
     const p = el("span", { className: `pin${n === "off" ? " off" : ""}${open(l) ? " ask" : ""}`, textContent: n }); p.dataset.pin = l.id;
     const ox = l.origin.box?.x0 ?? (boxes.length ? Math.min(...boxes.map(b => b.x0)) : 0);
-    p.style.left = `${Math.max(0, (ox - x0) / (x1 - x0) * 100)}%`; p.style.top = `${((l.y0 + (l.origin.box ? l.origin.box.y1 : l.y1)) / 2 - y0) / (y1 - y0) * 100}%`; wrap.append(p);
+    p.style.left = boxes.length ? `${Math.max(0, (ox - x0) / (x1 - x0) * 100)}%` : "24px"; p.style.top = `${((l.y0 + (l.origin.box ? l.origin.box.y1 : l.y1)) / 2 - y0) / (y1 - y0) * 100}%`; wrap.append(p);
   }
-  return el("figure", {}, el("div", { className: "board" }, wrap), el("button", { type: "button", className: "text", textContent: shot.full ? "Zoom in on the loads" : "Show the whole screenshot", onclick: () => { shot.full = !shot.full; render(); } }));
+  return el("figure", {}, el("div", { className: "board" }, wrap), boxes.length > 0 && el("button", { type: "button", className: "text", textContent: shot.full ? "Zoom in on the loads" : "Show the whole screenshot", onclick: () => { shot.full = !shot.full; render(); } }));
 }
 function setDay(which) {
   S.day = which; S.saved = null;
@@ -176,21 +203,25 @@ function problem() {
   return "";
 }
 function foot() {
-  const v = S.loads.filter(l => l.van).length, n = S.loads.length, why = problem();
+  const v = S.loads.filter(l => l.van).length, r = S.loads.filter(l => l.ready).length, n = S.loads.length, why = problem();
   const when = S.start && !(S.end < S.start) ? ` Posting ${mdY(S.start)}${+S.end !== +S.start ? " to " + mdY(S.end) : ""}.` : "";
-  $("sum").textContent = S.saved ? `Saved ${S.saved}` : why || `${plural(n, "load")}: ${n - v} Power Only, ${v} Van.${when}`;
+  $("sum").textContent = S.saved ? `Saved ${S.saved}` : why || `${plural(n, "load")}: ${n - v} Power Only, ${v} Van${r ? `, ${r} ready now` : ""}.${when}`;
   $("sub").textContent = S.saved ? "Upload it to DAT just as it is. Opening it in Excel first can break the dates." : why ? "" : "Check that the count matches your screen.";
   $("get").textContent = S.saved ? "Download again" : "Download DAT file"; $("get").classList.toggle("wait", !!why);
+  const note = cleanNote(S.notes), says = commentFor({ ready: r > 0 }, S.notes);
+  $("says").hidden = !says; $("says").textContent = r && note ? `Ready loads will say: ${says}. The rest will say: ${note}` : r ? `Ready loads will say: ${says}` : `Every load will say: ${note}`;
 }
 function render() {
   const busy = S.reading > 0, any = S.shots.some(s => s.found) || S.loads.length || S.left.length || busy;
   document.body.classList.toggle("working", !!any);
-  $("error").textContent = S.error; $("error").hidden = !S.error;
+  $("errtext").textContent = S.error; $("error").hidden = !S.error; $("byhand").hidden = !S.stuck?.seen; $("copy").hidden = !S.stuck; $("copy").textContent = "Copy details"; $("details").hidden = true; slowly();
+  if ($("notes").value !== S.notes) $("notes").value = S.notes;
   $("reading").hidden = !busy; if (!busy) $("reading").firstElementChild.style.setProperty("--p", 4);
   $("work").hidden = !any; $("foot").hidden = !any; $("again").hidden = !any; $("more").hidden = busy;
   $("shots").replaceChildren(...S.shots.filter(s => s.found).map(shotView)); $("work").classList.toggle("noshots", !S.shots.some(s => s.found));
-  $("q1").textContent = S.loads.length ? `${plural(S.loads.length, "load")} found. Are any of them Van?` : busy ? "Reading your screenshot" : "No loads to post";
-  $("q1sub").textContent = S.loads.length ? "Tick the Van loads. Everything else posts as Power Only." : "";
+  const typing = S.loads.length > 0 && S.loads.every(l => l.typed && open(l));
+  $("q1").textContent = typing ? "Type in your loads" : S.loads.length ? `${plural(S.loads.length, "load")} found. Are any of them Van?` : busy ? "Reading your screenshot" : "No loads to post";
+  $("q1sub").textContent = typing ? "There's one row for each line of your screenshot. Remove the ones that aren't loads." : S.loads.length ? "Tick the Van loads. Everything else posts as Power Only. Tick Ready now to put READY NOW in that load's comments." : "";
   $("unsure").hidden = S.sure || !S.loads.length;
   $("loads").replaceChildren(...S.loads.map(loadRow));
   $("left").hidden = !S.left.length;
@@ -201,7 +232,7 @@ function render() {
 }
 function download() {
   if (problem()) { (document.querySelector(".load.asking") || (S.loads.length ? $("when") : $("work"))).scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
-  const f = buildCsv(S.loads, S.start, S.end, RULES);
+  const f = buildCsv(S.loads, S.start, S.end, RULES, S.notes);
   if (f.errors.length) { S.error = `The file was not made. ${f.errors.join(" ")}`; return render(); }
   const a = el("a", { href: URL.createObjectURL(new Blob([f.text], { type: "text/csv" })), download: f.name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
@@ -238,16 +269,28 @@ if (navigator.clipboard?.read && isSecureContext) {
     render(); ready();
   };
 }
-$("add").onclick = () => { const l = { id: nextId++, van: false, shot: null, manual: true, origin: { city: "", state: "", how: "missing" }, dest: { city: "", state: "", how: "missing" } }; S.saved = null; place(l); render(); $(`origin-${l.id}`).focus(); };
+$("notes").oninput = () => { S.notes = $("notes").value; S.saved = null; foot(); };
+$("byhand").onclick = () => { byHand(); S.error = ""; render(); document.querySelector(".load.asking input")?.focus(); };
+$("copy").onclick = async () => { const t = details(); try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied"; } catch { $("details").value = t; $("details").hidden = false; $("details").select(); } };
+if (location.protocol === "file:") $("savedcopy").hidden = false;
+$("add").onclick = () => { const l = { id: nextId++, van: false, ready: false, shot: null, manual: true, origin: { city: "", state: "", how: "missing" }, dest: { city: "", state: "", how: "missing" } }; S.saved = null; place(l); render(); $(`origin-${l.id}`).focus(); };
 for (const d of ["today", "tomorrow", "pick"]) $(`d-${d}`).onclick = () => setDay(d);
 $("start").onchange = $("end").onchange = readDates; $("get").onclick = download;
-addEventListener("paste", e => {
-  let files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith("image/"));
-  if (!files.length) files = [...(e.clipboardData?.items || [])].filter(i => i.kind === "file" && i.type.startsWith("image/")).map(i => i.getAsFile()).filter(Boolean);
-  if (files.length) { e.preventDefault(); return takeImages(files); }
-  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type === "text") return;
-  const t = e.clipboardData?.getData("text/plain"); e.preventDefault(); if (t?.trim()) return takeText(t);
-  Intro.skip(); S.error = NOPIC; render();
+// Cells copied from a table come with a picture of themselves. The words are more exact, so they win if they hold loads.
+const rowsIn = text => { if (!text?.trim()) return false; const r = parseLoads(wordsFromText(text), cities); return r.loads.length > 0 && !r.loads.some(open); };
+addEventListener("paste", async e => {
+  const c = e.clipboardData, typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "checkbox" && e.target.type !== "file", text = c?.getData("text/plain") || "", html = c?.getData("text/html") || "";
+  let files = [...(c?.files || [])];
+  if (!files.length) files = [...(c?.items || [])].filter(i => i.kind === "file").map(i => i.getAsFile()).filter(Boolean);
+  if (typing && !files.length) return;
+  e.preventDefault();
+  if (files.length && rowsIn(text)) return takeText(text);
+  if (files.length) return takeImages(files.some(f => f.type.startsWith("image/")) ? files.filter(f => f.type.startsWith("image/")) : files);
+  // Pictures copied out of an email or document are sometimes tucked inside the page code.
+  const inside = html.match(/src="(data:image\/[^"]+)"/i)?.[1];
+  if (inside) try { const [, type, data] = inside.match(/^data:([^;,]+)[^,]*,(.*)$/s); return takeImages([new File([packed(data)], "pasted", { type })]); } catch {}
+  if (text.trim()) return takeText(text);
+  Intro.skip(); S.stuck = null; S.error = /<img/i.test(html) ? "That copy didn't include the picture itself. Take a new screenshot (Windows+Shift+S on a PC), then paste it here." : NOPIC; render();
 });
 let depth = 0;
 addEventListener("dragenter", e => { e.preventDefault(); depth++; document.body.classList.add("over"); });
@@ -256,5 +299,5 @@ addEventListener("dragover", e => e.preventDefault());
 addEventListener("drop", e => { e.preventDefault(); depth = 0; document.body.classList.remove("over"); if (e.dataTransfer.files.length) takeImages(e.dataTransfer.files); });
 window.__loads = () => S.loads.concat(S.left).sort((a, b) => a.id - b.id).map(l => ({ t: `${l.origin.city}, ${l.origin.state} > ${l.dest.city}, ${l.dest.state}`, ask: open(l), fixed: l.origin.how === "fixed" || l.dest.how === "fixed" })); // used by the tests
 render();
-setTimeout(() => getWorker().catch(() => {}), 50); // get the reader ready while they grab a screenshot
+setTimeout(() => Reader.start().catch(() => {}), 50); // get the reader ready while they grab a screenshot
 }

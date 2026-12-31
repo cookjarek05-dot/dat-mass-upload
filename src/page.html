@@ -24,7 +24,8 @@
     <h1>DAT mass upload</h1><span class="acct">Home Depot loads</span>
     <button id="again" class="text light" type="button" hidden>Start over</button>
   </div>
-  <p id="error" role="alert" hidden></p>
+  <div id="error" role="alert" hidden><p id="errtext"></p><div class="row"><button id="byhand" class="text" type="button">Type the loads in instead</button><button id="copy" class="text" type="button">Copy details</button></div><textarea id="details" rows="6" readonly aria-label="Details" hidden></textarea></div>
+  <p id="savedcopy" hidden>This is a saved copy of the page. Use <a href="https://cookjarek05-dot.github.io/dat-mass-upload/">the website</a> instead, so you always have the newest version.</p>
   <section class="yard" aria-label="Add your screenshot">
     <div class="wall">
       <div class="dock paste">
@@ -75,7 +76,7 @@
   <div class="answers">
     <section aria-labelledby="q1">
       <h2 id="q1"></h2><p id="q1sub" class="hint"></p>
-      <div id="reading" hidden><div class="road"><svg class="rig" viewBox="0 0 580 152" aria-hidden="true"><use href="#rig"/></svg></div><p>Loading your freight. You can choose the date while you wait.</p></div>
+      <div id="reading" hidden><div class="road"><svg class="rig" viewBox="0 0 580 152" aria-hidden="true"><use href="#rig"/></svg></div><p id="wait"></p></div>
       <p id="unsure" class="warn" hidden>It wasn't clear where each load starts and ends on this screen. Check every load against your screenshot.</p>
       <ol id="loads"></ol>
       <p id="left" class="hint" hidden></p>
@@ -85,6 +86,11 @@
       <h2 id="q2">What date should these post?</h2>
       <div class="days"><button id="d-today" type="button"><b>Today</b><span id="t0"></span></button><button id="d-tomorrow" type="button"><b>Tomorrow</b><span id="t1"></span></button><button id="d-pick" type="button"><b>Another date</b><span>Choose the day</span></button></div>
       <div id="dates" class="fields" hidden><div class="field"><label for="start">Post on</label><input id="start" type="date"></div><div class="field"><label for="end">Last day (optional)</label><input id="end" type="date"></div></div>
+    </section>
+    <section aria-labelledby="q3">
+      <h2 id="q3">Additional notes</h2><p class="hint">Whatever you type here goes in the comments on every load.</p>
+      <textarea id="notes" rows="3" aria-labelledby="q3" placeholder="Leave this empty if you have nothing to add"></textarea>
+      <p id="says" class="hint" aria-live="polite" hidden></p>
     </section>
   </div>
 </main>
@@ -120,7 +126,7 @@
 <script>/*INTRO*/</script>
 <script>/*RULES*/</script>
 <!--DATA-->
-<script>/*TESSERACT*/</script>
+<script>/*UNZIP*/</script>
 <script>/*PARSER*/
 /*READER*/
 /*APP*/</script>
