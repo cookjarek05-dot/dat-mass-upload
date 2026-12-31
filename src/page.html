@@ -24,7 +24,7 @@
     <h1>DAT mass upload</h1><span class="acct">Home Depot loads</span>
     <button id="again" class="text light" type="button" hidden>Start over</button>
   </div>
-  <div id="error" role="alert" hidden><p id="errtext"></p><div class="row"><button id="byhand" class="text" type="button">Type the loads in instead</button><button id="copy" class="text" type="button">Copy details</button></div><textarea id="details" rows="6" readonly aria-label="Details" hidden></textarea></div>
+  <div id="error" role="alert" hidden><p id="errtext"></p><div id="got"></div><div class="row"><button id="byhand" class="text" type="button">Type the loads in instead</button><button id="copy" class="text" type="button">Copy details</button></div><textarea id="details" rows="6" readonly aria-label="Details" hidden></textarea></div>
   <p id="savedcopy" hidden>This is a saved copy of the page. Use <a href="https://cookjarek05-dot.github.io/dat-mass-upload/">the website</a> instead, so you always have the newest version.</p>
   <section class="yard" aria-label="Add your screenshot">
     <div class="wall">
@@ -77,6 +77,7 @@
     <section aria-labelledby="q1">
       <h2 id="q1"></h2><p id="q1sub" class="hint"></p>
       <div id="reading" hidden><div class="road"><svg class="rig" viewBox="0 0 580 152" aria-hidden="true"><use href="#rig"/></svg></div><p id="wait"></p></div>
+      <p id="small" class="warn" hidden>The words in this screenshot are small, so some loads need your help. To save typing, hold Ctrl and press + twice in your TMS, take it again, then press Start over here.</p>
       <p id="unsure" class="warn" hidden>It wasn't clear where each load starts and ends on this screen. Check every load against your screenshot.</p>
       <ol id="loads"></ol>
       <p id="left" class="hint" hidden></p>

@@ -11,6 +11,6 @@ const parts={'/*ICONSVG*/':uri('src/art/favicon.svg','image/svg+xml'),'/*ICON48*
  '<!--DATA-->':data('cities',t('src/cities.txt'))+data('big',t('src/big.txt'))+data('ocr-core',gz(nm+'tesseract.js-core/tesseract-core-simd-lstm.wasm.js'))+data('ocr-lang',r(nm+'@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz').toString('base64')),
  '/*UNZIP*/':safe(t(nm+'fflate/umd/index.js')),'/*PARSER*/':safe(t('src/parser.js')),'/*READER*/':`const PAGE_VERSION = "${version}", LIVE_SITE = "https://cookjarek05-dot.github.io/dat-mass-upload/";\n`+safe(t('src/engine.js'))+safe(t('src/reader.js')),'/*APP*/':safe(t('src/app.js'))};
 let out=t('src/page.html'); for(const k in parts) out=out.replace(k,()=>parts[k]);
-fs.writeFileSync('index.html',out);
+fs.writeFileSync('index.html',out); fs.writeFileSync('version.txt',version+'\n'); // open pages compare themselves with this
 // The slower reader for computers that block the fast one. Only those computers download it.
 fs.writeFileSync('basic-reader.js',`self.BASIC_READER=["${r('src/basic-core.js.gz').toString('base64')}","${r('src/basic-lang.gz').toString('base64')}"];\n`); console.log('index.html',(out.length/1e6).toFixed(1)+' MB');

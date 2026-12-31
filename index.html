@@ -123,7 +123,7 @@ h2{font-size:30px;line-height:1.12;text-wrap:balance}
 .field{flex:1 1 170px;max-width:280px}.field label{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
 .field input{width:100%;height:48px;padding:3px 12px 0;border:2px solid #94887e;border-radius:8px;background:#fff}.field input.bad{border-color:#b3261e}
 #notes,#details{display:block;width:100%;margin-top:12px;padding:12px 14px;border:2px solid #94887e;border-radius:10px;background:#fff;font:inherit;line-height:1.45;resize:vertical}#details{font-size:14px;margin-top:4px}
-#says{overflow-wrap:anywhere;margin-top:8px}#error .row{margin:0;min-height:0}#error .row:not(:has(button:not([hidden]))){display:none}
+#got canvas{display:block;max-width:100%;max-height:260px;margin:10px 0 4px;border:1px solid #cbbf94;border-radius:4px}#got:empty{display:none}#says{overflow-wrap:anywhere;margin-top:8px}#error .row{margin:0;min-height:0}#error .row:not(:has(button:not([hidden]))){display:none}
 #savedcopy{margin:0 max(20px,calc((100vw - 1240px)/2)) 14px;color:#fff;font-weight:600}#savedcopy a{color:inherit}
 .note{color:#8f1d16;font-weight:600}.note:not(:empty){margin-top:12px}
 .row{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:6px}
@@ -233,7 +233,7 @@ footer::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;back
     <h1>DAT mass upload</h1><span class="acct">Home Depot loads</span>
     <button id="again" class="text light" type="button" hidden>Start over</button>
   </div>
-  <div id="error" role="alert" hidden><p id="errtext"></p><div class="row"><button id="byhand" class="text" type="button">Type the loads in instead</button><button id="copy" class="text" type="button">Copy details</button></div><textarea id="details" rows="6" readonly aria-label="Details" hidden></textarea></div>
+  <div id="error" role="alert" hidden><p id="errtext"></p><div id="got"></div><div class="row"><button id="byhand" class="text" type="button">Type the loads in instead</button><button id="copy" class="text" type="button">Copy details</button></div><textarea id="details" rows="6" readonly aria-label="Details" hidden></textarea></div>
   <p id="savedcopy" hidden>This is a saved copy of the page. Use <a href="https://cookjarek05-dot.github.io/dat-mass-upload/">the website</a> instead, so you always have the newest version.</p>
   <section class="yard" aria-label="Add your screenshot">
     <div class="wall">
@@ -286,6 +286,7 @@ footer::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;back
     <section aria-labelledby="q1">
       <h2 id="q1"></h2><p id="q1sub" class="hint"></p>
       <div id="reading" hidden><div class="road"><svg class="rig" viewBox="0 0 580 152" aria-hidden="true"><use href="#rig"/></svg></div><p id="wait"></p></div>
+      <p id="small" class="warn" hidden>The words in this screenshot are small, so some loads need your help. To save typing, hold Ctrl and press + twice in your TMS, take it again, then press Start over here.</p>
       <p id="unsure" class="warn" hidden>It wasn't clear where each load starts and ends on this screen. Check every load against your screenshot.</p>
       <ol id="loads"></ol>
       <p id="left" class="hint" hidden></p>
@@ -628,6 +629,49 @@ const TAGS = [
 ];
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 
+const NAMES = "Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware District_of_Columbia Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada New_Hampshire New_Jersey New_Mexico New_York North_Carolina North_Dakota Ohio Oklahoma Oregon Pennsylvania Rhode_Island South_Carolina South_Dakota Tennessee Texas Utah Vermont Virginia Washington West_Virginia Wisconsin Wyoming".split(" ").map(n => n.replace(/_/g, " ").toLowerCase());
+const CODES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+// Screens write places in different ways: "Perris, California", "Perris/CA", "CA - Perris", or the state on the next line.
+// This puts them all into the usual order, city then two-letter state. It only moves things when the city really exists in that state.
+function usualOrder(W, H, cities) {
+  const mid = w => (w.y0 + w.y1) / 2, bare = ws => ws.map(w => w.text).join(" ").replace(/[,.;:\-\s]+$/, "");
+  const rows = () => { const out = []; for (const w of [...W].sort((a, b) => mid(a) - mid(b))) { const l = out[out.length - 1]; if (l && Math.abs(mid(l[0]) - mid(w)) < H * 0.55) l.push(w); else out.push([w]); } out.forEach(l => l.sort((a, b) => a.x0 - b.x0)); return out; };
+  const joined = (ws, i) => i > 0 && ws[i].x0 - ws[i - 1].x1 <= H * 1.3;
+  // The known city that ends just before word i, or starts at word i: how many words it is, or 0.
+  const before = (ws, i, st) => { for (let k = 4; k > 0; k--) if (i - k >= 0 && ws.slice(i - k + 1, i).every((_, j) => joined(ws, i - k + 1 + j)) && cities.exact(bare(ws.slice(i - k, i)), st)) return k; return 0; };
+  const after = (ws, i, st) => { for (let k = 4; k > 0; k--) if (i + k <= ws.length && ws.slice(i + 1, i + k).every((_, j) => joined(ws, i + 1 + j)) && cities.exact(bare(ws.slice(i, i + k)), st)) return k; return 0; };
+  // "Perris/CA" and "Perris - CA"
+  for (const w of [...W]) { const m = w.text.match(/^([A-Za-z][A-Za-z.']+)[\/\-]([A-Z]{2})$/); if (m && STATE_SET.has(m[2])) { const cut = w.x0 + (w.x1 - w.x0) * (m[1].length + 0.5) / w.text.length; W.splice(W.indexOf(w), 1, { ...w, text: m[1] + ",", x1: cut - 1 }, { ...w, text: m[2], x0: cut + 1 }); } }
+  for (const ws of rows()) for (let i = 1; i + 1 < ws.length; i++) if (/^[-\/]$/.test(ws[i].text) && STATE_SET.has(ws[i + 1].text) && joined(ws, i) && joined(ws, i + 1) && before(ws, i, ws[i + 1].text)) { W.splice(W.indexOf(ws[i]), 1); if (!/,$/.test(ws[i - 1].text)) ws[i - 1].text += ","; }
+  for (const w of [...W]) { const m = w.text.match(/^([A-Z]{2})to$/); if (m && STATE_SET.has(m[1])) { w.text = m[1]; w.x1 -= (w.x1 - w.x0) / 2; } } // "CAto", with the space lost
+  // "Perris, California"
+  for (const ws of rows()) for (let i = 1; i < ws.length; i++) for (const n of [3, 2, 1]) {
+    if (i + n > ws.length || !ws.slice(i + 1, i + n).every((_, j) => joined(ws, i + 1 + j))) continue;
+    const at = NAMES.indexOf(bare(ws.slice(i, i + n)).toLowerCase()), next = ws[i + n]; if (at < 0) continue;
+    if (next && joined(ws, i + n) && !/^(\d{5}|usa?\b|[-\u2013\u2014\u2192>]|to$)/i.test(next.text)) continue;
+    if (!before(ws, i, CODES[at]) && !/,$/.test(ws[i - 1].text)) continue;
+    ws[i].text = CODES[at]; ws[i].x1 = ws[i + n - 1].x1; for (const w of ws.splice(i + 1, n - 1)) W.splice(W.indexOf(w), 1); break;
+  }
+  const lines = rows(), usual = [], flipped = [], under = [];
+  lines.forEach((ws, r) => ws.forEach((w, i) => {
+    if (!STATE_SET.has(w.text)) return;
+    if (before(ws, i, w.text)) { usual.push(w); return; }
+    const j = i + 1 + /^[-\/,|]$/.test(ws[i + 1]?.text || ""), k = after(ws, j, w.text); if (k) flipped.push({ w, last: ws[j + k - 1], dash: j > i + 1 ? ws[i + 1] : null });
+    // The piece of text in the same column, on the line above
+    const start = joined(ws, i) ? (() => { let s = i; while (joined(ws, s)) s--; return s; })() : i, here = ws.slice(start, i);
+    for (let q = r - 1; q >= 0 && mid(w) - mid(lines[q][0]) < H * 2.6; q--) {
+      const up = lines[q], s = up.findIndex((u, a) => Math.abs(u.x0 - ws[start].x0) < H * 0.8 && !joined(up, a)); if (s < 0) continue;
+      let e = s + 1; while (e < up.length && joined(up, e)) e++;
+      if (cities.exact(bare([...up.slice(s, e), ...here]), w.text)) under.push({ w, up: up.slice(s, e), here }); break;
+    }
+  }));
+  const mostly = list => list.length && usual.length <= list.length * 0.2;
+  if (mostly(under) || under.some(u => u.here.length)) for (const { w, up, here } of under) {
+    if (here.length) up.forEach(u => Object.assign(u, { y0: here[0].y0, y1: here[0].y1, x0: here[0].x0 - 2, x1: here[0].x0 - 1 })); // "Locust" above "Grove, GA"
+    else if (mostly(under)) { const l = up[up.length - 1]; if (!/,$/.test(l.text)) l.text += ","; Object.assign(w, { y0: l.y0, y1: l.y1, x0: l.x1 + H * 0.4, x1: l.x1 + H * 1.6 }); }
+  } else if (mostly(flipped)) for (const { w, last, dash } of flipped) { if (dash) W.splice(W.indexOf(dash), 1); if (!/,$/.test(last.text)) last.text += ","; Object.assign(w, { x0: last.x1 + H * 0.4, x1: last.x1 + H * 1.2 }); }
+}
+
 function parseLoads(words, cities) {
   // 1. Split glued words such as "Perris,CA" and "CA92571"
   const W = [];
@@ -643,6 +687,8 @@ function parseLoads(words, cities) {
   }
   if (!W.length) return { loads: [], stops: 0 };
   const H = median(W.filter(w => /[A-Za-z0-9]{2}/.test(w.text)).map(w => w.y1 - w.y0)) || 12;
+
+  usualOrder(W, H, cities);
 
   // 2. Gather words into text lines
   const lines = [];
@@ -720,7 +766,9 @@ function parseLoads(words, cities) {
 
   // Lines with two dates (pickup and delivery) are one load each on a table-style screen.
   const DATE = /^\(?\d{1,2}[\/.\-]\d{1,2}([\/.\-](\d{2}|\d{4}(\d{1,2}:?\d{2})?))?\)?,?$/; // also 12/28/20261430, with the space lost
-  const dated = lines.filter(l => l.words.filter(w => DATE.test(w.text)).length >= 2);
+  // Smudged ones ("1228/20267430") count too.
+  const isDate = t => DATE.test(t) || (/^[A-Z(]?\d{1,4}\/[\d\/]{4,13}\)?,?$/.test(t) && t.replace(/\D/g, "").length >= 6);
+  const dated = lines.filter(l => l.words.filter(w => isDate(w.text)).length >= 2);
   // A known city sitting in a city column, but with its state unread, still counts as a stop to ask about.
   const cityCols = []; for (const s of stops) if (!cityCols.some(x => Math.abs(x - s.x0) < H)) cityCols.push(s.x0);
   const seenIn = new Map();
@@ -784,7 +832,10 @@ function parseLoads(words, cities) {
   // Two dates per line and cities in two separate columns: a table with one load per line.
   const across = Math.max(...stops.map(s => s.x0)) - Math.min(...stops.map(s => s.x0)) > H * 8;
   const datedRows = dated.length >= 1 && across && dated.length >= withStops.length * 0.7;
-  if (multi >= withStops.length * 0.5 || rowEach || datedRows) {
+  // A state standing alone in a column of states, with no city read beside it: that city is cut off or unreadable, but the line is still a whole load.
+  const lost = l => l.words.find((w, i) => STATE_SET.has(w.text) && inStateCol(w) && !l.stops.some(s => i >= s.first && i <= s.last));
+  const halves = withStops.length >= 2 && withStops.filter(l => l.stops.length === 1 && lost(l)).length >= withStops.length * 0.6;
+  if (multi >= withStops.length * 0.5 || rowEach || datedRows || halves) {
     mode = "row";
     groups = withStops.map(l => ({ stops: [...l.stops], line: l }));
     // A row that lost one city still counts as a load. Work out which side is missing.
@@ -792,7 +843,8 @@ function parseLoads(words, cities) {
     const xs = stops.map(s => s.x0);
     const ox = full.length ? median(full.map(l => l.stops[0].x0)) : Math.min(...xs), dx = full.length ? median(full.map(l => l.stops[l.stops.length - 1].x0)) : Math.max(...xs);
     for (const g of groups) if (g.stops.length === 1) {
-      const s = g.stops[0];
+      const s = g.stops[0], other = lost(g.line);
+      if (other) { if (other.x0 > s.x0) g.stops.push({ ...BLANK }); else g.stops.unshift({ ...BLANK }); continue; }
       if (Math.abs(s.x0 - ox) <= Math.abs(s.x0 - dx)) g.stops.push({ ...BLANK }); else g.stops.unshift({ ...BLANK });
     }
     // A numbered row where neither city could be read is still a load.
@@ -804,6 +856,8 @@ function parseLoads(words, cities) {
     // Column headings are not a load: no numbers on the line and no clear city, while the real rows have numbers.
     const hasNumber = g => g.line.words.some(w => /\d/.test(w.text)), clearCity = g => g.stops.some(s => s.how === "exact" || s.how === "fixed");
     if (groups.filter(hasNumber).length >= groups.length * 0.7) groups = groups.filter(g => hasNumber(g) || clearCity(g));
+    const TITLE = /^(load|loads|(?:o|d|orig|dest|origin)\.?city|order|origin|orig|pickup|pick|up|dest|destination|delivery|del|city|state|st|zip|from|to|o|d|p\/?u|date|time|equip|equipment|weight|miles|rate|status|customer|ship|shipper|consignee|#|no)[.:#]?$/i;
+    groups = groups.filter(g => clearCity(g) || hasNumber(g) || g.line.words.filter(w => TITLE.test(w.text)).length < g.line.words.length * 0.6);
     groups.sort((a, b) => a.line.cy - b.line.cy);
   } else {
     mode = "stack";
@@ -875,6 +929,17 @@ function parseLoads(words, cities) {
   return { loads, sure, numbers, mode, textHeight: H, stops: stops.length };
 }
 
+// Counts the rows in the picture itself. A row that lines up with the loads but didn't become one is added, to be asked about.
+function skippedRows(r, lines, cap) {
+  if (r.mode !== "row" && r.mode !== "columns") return [];
+  const inside = (l, x) => { const m = (l.y0 + l.y1) / 2; return m >= x.y0 - cap * 0.5 && m <= x.y1 + cap * 0.5; };
+  const rows = lines.filter(l => r.loads.some(x => inside(l, x))), usual = median(rows.map(l => l.xs.length)); if (usual < 3) return [];
+  const columns = []; for (const x of rows.flatMap(l => l.xs)) { const c = columns.find(c => Math.abs(c.x - x) < cap); if (c) c.n++; else columns.push({ x, n: 1 }); }
+  const lined = l => l.xs.filter(x => columns.some(c => c.n >= Math.max(1, rows.length * 0.4) && Math.abs(c.x - x) < cap)).length;
+  return lines.filter(l => !rows.includes(l) && l.xs.length >= usual * 0.6 && lined(l) >= Math.max(3, usual * 0.6) && (/\d/.test(l.text) || l.text.length < 6))
+    .map(l => ({ origin: { city: "", state: "", how: "missing", box: null }, dest: { city: "", state: "", how: "missing", box: null }, y0: l.y0, y1: l.y1 }));
+}
+
 // Pasted rows: give each line a row and each tab-separated cell a column, then reuse the same logic.
 function wordsFromText(text) {
   const out = [];
@@ -927,9 +992,9 @@ function buildCsv(loads, start, end, rules, notes) {
   const p2 = n => String(n).padStart(2, "0");
   return { errors: [], text: [HEADER, ...rows.map(r => r.map(cell).join(","))].join("\r\n") + "\r\n", name: `dat_upload_${p2(start.getMonth() + 1)}${p2(start.getDate())}${start.getFullYear()}.csv` };
 }
-if (typeof module !== "undefined") module.exports = { cleanNote, commentFor, makeCities, parseLoads, wordsFromText, parseCityState, buildCsv, swapped, isSkipped, HEADER };
+if (typeof module !== "undefined") module.exports = { skippedRows, cleanNote, commentFor, makeCities, parseLoads, wordsFromText, parseCityState, buildCsv, swapped, isSkipped, HEADER };
 
-const PAGE_VERSION = "225a7b6", LIVE_SITE = "https://cookjarek05-dot.github.io/dat-mass-upload/";
+const PAGE_VERSION = "8a7d658", LIVE_SITE = "https://cookjarek05-dot.github.io/dat-mass-upload/";
 // The text reader itself. The same code runs in a background script or, on computers that block those, in the page.
 // core: the reading engine, lang: its English data, plain: true when the engine is the plain JavaScript copy.
 async function startReader(core, lang, plain) {
@@ -1072,28 +1137,46 @@ function scrambled() {
 }
 
 // Dark text on white, whatever the row colors were, with table lines removed.
-function cleanUp(src) {
+function cleanUp(src, size = 8) {
   const w = src.width, h = src.height, px = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h), d = px.data;
   const g = new Uint8Array(w * h);
   for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
   // Background = the most common shade in a small window around each spot
-  const SX = 16, SY = 2, RX = 32, RY = 6, bw = Math.ceil(w / SX), bh = Math.ceil(h / SY), bg = new Uint8Array(bw * bh), hist = new Uint16Array(32);
+  const SX = 16, SY = 2, RY = Math.max(6, Math.round(size)), RX = Math.max(32, RY * 4), hop = RY > 9 ? 2 : 1, bw = Math.ceil(w / SX), bh = Math.ceil(h / SY), bg = new Uint8Array(bw * bh), hist = new Uint16Array(32);
   for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
     hist.fill(0);
     const cx = bx * SX + SX / 2, cy = by * SY + 1, xa = Math.max(0, cx - RX), xb = Math.min(w, cx + RX), ya = Math.max(0, cy - RY), yb = Math.min(h, cy + RY);
-    for (let y = ya; y < yb; y++) for (let x = xa, k = y * w + xa; x < xb; x += 2, k += 2) hist[g[k] >> 3]++;
+    for (let y = ya; y < yb; y += hop) for (let x = xa, k = y * w + xa; x < xb; x += 2, k += 2) hist[g[k] >> 3]++;
     let m = 0; for (let i = 1; i < 32; i++) if (hist[i] > hist[m]) m = i;
     bg[by * bw + bx] = m * 8 + 4;
   }
   const ink = new Uint8Array(w * h);
   for (let y = 0, k = 0; y < h; y++) { const r = (y / SY | 0) * bw; for (let x = 0; x < w; x++, k++) { const v = Math.abs(g[k] - bg[r + (x / SX | 0)]); ink[k] = v < 14 ? 0 : v; } }
   // Table lines: long unbroken runs of ink
-  const HR = 60, VR = 34;
-  for (let y = 0; y < h; y++) for (let x = 0, s = 0; x <= w; x++) if (x === w || !ink[y * w + x]) { if (x - s > HR) for (let q = s; q < x; q++) ink[y * w + q] = 0; s = x + 1; }
-  for (let x = 0; x < w; x++) for (let y = 0, s = 0; y <= h; y++) if (y === h || !ink[y * w + x]) { if (y - s > VR) for (let q = s; q < y; q++) ink[q * w + x] = 0; s = y + 1; }
-  for (let k = 0, i = 0; k < ink.length; k++, i += 4) { d[i] = d[i + 1] = d[i + 2] = Math.max(0, 255 - ink[k] * 1.35); d[i + 3] = 255; }
+  // that are also thin. Letters that touch each other make long runs too, but they are never thin.
+  const cap = textSize(ink, w, h) || 8, HR = Math.max(60, cap * 6), VR = Math.max(34, cap * 3), thin = Math.max(3, Math.round(cap * 0.4)), tallAt = new Uint16Array(w * h), gone = [];
+  for (let x = 0; x < w; x++) for (let y = 0, s = 0; y <= h; y++) if (y === h || !ink[y * w + x]) { for (let q = s; q < y; q++) tallAt[q * w + x] = y - s; s = y + 1; }
+  for (let y = 0; y < h; y++) for (let x = 0, s = 0; x <= w; x++) if (x === w || !ink[y * w + x]) {
+    const n = x - s;
+    if (n > HR) { let t = 0; for (let q = s; q < x; q++) t += tallAt[y * w + q] <= thin; if (t > n * 0.8) gone.push([y * w + s, n, 1]); }
+    else if (n > 0 && n <= thin) for (let q = s; q < x; q++) if (tallAt[y * w + q] > VR) tallAt[y * w + q] = 65535; // part of something tall and thin
+    s = x + 1;
+  }
+  for (let x = 0; x < w; x++) for (let y = 0, s = 0; y <= h; y++) if (y === h || !ink[y * w + x]) { if (y - s > VR) { let t = 0; for (let q = s; q < y; q++) t += tallAt[q * w + x] === 65535; if (t > (y - s) * 0.6) gone.push([s * w + x, y - s, w]); } s = y + 1; }
+  for (const [at, n, step] of gone) for (let i = 0, k = at; i < n; i++, k += step) ink[k] = 0;
+  // Pale or blurry text is brought up to full black.
+  const seen = new Uint32Array(256); let total = 0; for (const v of ink) if (v > 40) { seen[v]++; total++; }
+  let top = 255; for (let n = 0; top > 60 && n < total * 0.1; top--) n += seen[top];
+  const boost = Math.min(3, Math.max(1.35, 235 / top));
+  for (let k = 0, i = 0; k < ink.length; k++, i += 4) { d[i] = d[i + 1] = d[i + 2] = Math.max(0, 255 - ink[k] * boost); d[i + 3] = 255; }
   const flat = document.createElement("canvas"); flat.width = w; flat.height = h; flat.getContext("2d").putImageData(px, 0, 0);
-  return { flat, ink, w, h };
+  return { flat, ink, w, h, cap };
+}
+
+// How tall the letters are, going by the pieces of ink that are shaped like letters.
+function textSize(ink, w, h) {
+  const tall = blobs(ink, w, h, 0).map(b => ({ h: b.y1 - b.y0, w: b.x1 - b.x0 })).filter(b => b.h >= 3 && b.h <= 90 && b.w >= 2 && b.w <= b.h * 3).map(b => b.h).sort((a, b) => a - b);
+  return tall.length < 4 ? 0 : tall[Math.floor(tall.length * 0.7)];
 }
 
 // Groups touching ink into boxes. "reach" joins ink that is up to that many pixels apart sideways.
@@ -1159,17 +1242,55 @@ const readLines = async (list, progress) => { const got = await Reader.readAll(l
 async function lookAt(file) {
   const image = await openPicture(file);
   if (scrambled()) return { image, lines: [], scrambled: true };
-  const clean = cleanUp(image); return { image, clean, ...findLines(clean) };
+  let v = view(image); const letters = v.clean.cap, k = fit(v), size = k === 1 ? v.clean.cap || 8 : BEST;
+  if (k !== 1 || size > 9) v = view(k === 1 ? image : turned(image, k, 0), size);
+  const tilt = tiltOf(v.clean, v.cap);
+  if (tilt) v = view(turned(image, k, -tilt), size);
+  // Another try at a different size, for when the first one doesn't give much.
+  const again = () => view(turned(image, k * 1.5 * v.image.width * v.image.height > 16e6 ? k * 0.7 : k * 1.5, -tilt), size * 1.5);
+  return { ...v, original: image, letters, again };
 }
-async function readScreenshot({ image, clean, cap, lines }, progress) {
-  const words = (await readLines(lines.map(l => lineJob(clean.flat, l, l.cells, cap, 26)), progress)).flat();
+const view = (image, size) => { const clean = cleanUp(image, size); return { image, clean, ...findLines(clean) }; };
+// The text reader and the steps above work best with letters about 11 pixels tall.
+const BEST = 11, fit = (v, cap = v.clean.cap) => {
+  const px = v.image.width * v.image.height; if (!cap || (cap >= 8 && cap <= 15)) return 1;
+  return Math.min(4, Math.sqrt(16e6 / px), Math.max(0.2, BEST / cap));
+};
+// A copy of the picture at another size, straightened.
+function turned(src, k, deg) {
+  const r = deg * Math.PI / 180, sin = Math.abs(Math.sin(r)), cos = Math.abs(Math.cos(r)), w = src.width * k, h = src.height * k, c = document.createElement("canvas");
+  c.width = Math.round(w * cos + h * sin); c.height = Math.round(h * cos + w * sin);
+  const g = c.getContext("2d", { willReadFrequently: true }), e = src.getContext("2d").getImageData(0, 0, 1, 1).data;
+  g.fillStyle = `rgb(${e[0]},${e[1]},${e[2]})`; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.translate(c.width / 2, c.height / 2); g.rotate(r); g.drawImage(src, -w / 2, -h / 2, w, h); return c;
+}
+// How many degrees the picture leans. Straight rows of text leave clear gaps between them, so the right angle is the one with the clearest gaps.
+function tiltOf({ ink, w, h }, cap) {
+  const pts = []; const step = Math.max(1, Math.floor(cap / 5)); for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (ink[y * w + x] > 60) pts.push(x - w / 2, y);
+  if (pts.length < 400) return 0;
+  const skip = 2 * Math.max(1, Math.ceil(pts.length / 80000)), size = Math.max(2, cap / 4), span = Math.ceil(w * 0.12), rows = new Float64Array(Math.ceil((h + span * 2) / size) + 2);
+  const sharp = deg => { rows.fill(0); const t = Math.tan(deg * Math.PI / 180); for (let i = 0; i < pts.length; i += skip) rows[((pts[i + 1] - pts[i] * t + span) / size) | 0]++; let s = 0; for (const r of rows) s += r * r; return s; };
+  const flat = sharp(0); let best = flat, at = 0;
+  for (let d = -6; d <= 6; d += 0.5) { const s = sharp(d); if (s > best) { best = s; at = d; } }
+  for (let d = at - 0.4; d <= at + 0.41; d += 0.1) { const s = sharp(d); if (s > best) { best = s; at = d; } }
+  return Math.abs(at) >= 0.3 && best > flat * 1.12 ? at : 0;
+}
+async function readScreenshot({ image, clean, cap, lines }, progress, size = 26) {
+  const read = await readLines(lines.map(l => lineJob(clean.flat, l, l.cells, cap, size)), progress);
+  // Now and then a clear line comes back empty. Try those again at other sizes and keep the fullest answer.
+  const thin = (words, l) => l.cells.length > 2 && words.length < l.cells.length * 0.7;
+  for (const other of [size + 8, size - 5]) {
+    const poor = lines.map((l, i) => i).filter(i => thin(read[i], lines[i])); if (!poor.length) break;
+    (await readLines(poor.map(i => lineJob(clean.flat, lines[i], lines[i].cells, cap, other)))).forEach((w, j) => { if (w.length > read[poor[j]].length) read[poor[j]] = w; });
+  }
+  const words = read.flat();
   // A closer second look at one spot, at three other sizes.
   const lookAgain = async box => {
     const cy = (box.y0 + box.y1) / 2, line = lines.filter(l => l.y0 <= cy && l.y1 >= cy).sort((a, b) => Math.abs(a.y0 + a.y1 - 2 * cy) - Math.abs(b.y0 + b.y1 - 2 * cy))[0];
     const cells = line ? line.cells.filter(c => c.x1 > box.x0 && c.x0 < box.x1) : [];
     return cells.length ? readLines([20, 32, 40].map(size => lineJob(clean.flat, line, cells, cap, size))) : [];
   };
-  return { image, words, lookAgain };
+  return { image, words, lines: lines.map((l, i) => ({ y0: l.y0, y1: l.y1, xs: l.cells.map(c => c.x0), text: read[i].map(w => w.text).join(" ") })), cap, lookAgain };
 }
 
 {
@@ -1204,7 +1325,8 @@ const WHY = {
   badpicture: "That picture is damaged or didn't finish saving. Take the screenshot again and paste it.",
   scrambled: "A privacy setting in this browser scrambles pictures, so this one can't be read. Type the loads in from your screenshot below.",
   noreader: "This computer is blocking the part that reads pictures. Type the loads in from your screenshot below. Everything else works the same.",
-  noloads: "No loads found in that picture. Make sure the origin and destination columns are showing, zoom your TMS in a bit, and take it again.",
+  noloads: "No loads found in the picture below. If it's the right one, make sure the origin and destination columns are showing, then hold Ctrl and press + twice in your TMS and take it again.",
+  toosmall: "The words in the picture below are too small or blurry to read. In your TMS, hold Ctrl and press + twice to zoom in, then take the screenshot again.",
   other: "Something went wrong reading that picture. Type the loads in from your screenshot below, or try again.",
 };
 async function takeImages(files) {
@@ -1216,25 +1338,36 @@ async function takeImages(files) {
     try {
       seen = await lookAt(f); if (run !== S) return;
       if (seen.scrambled) throw Object.assign(new Error("picture was scrambled"), { kind: "scrambled" });
-      const shot = await readScreenshot(seen, p => { $("reading").firstElementChild.style.setProperty("--p", Math.round(4 + p * 96)); });
-      if (run !== S) return;
-      const r = parseLoads(shot.words, cities);
-      if (!r.loads.length) throw Object.assign(new Error(`${seen.lines.length} lines, ${shot.words.length} words, no loads`), { kind: "noloads" });
+      const bar = p => { $("reading").firstElementChild.style.setProperty("--p", Math.round(4 + p * 96)); }, t = Date.now();
+      let shot = null, r = null, most = -1;
+      // Usually one try is enough. If it leaves gaps, read the picture again another way and keep the better answer.
+      for (const [look, size] of [[() => seen, 26], [() => seen, 36], [seen.again, 26]]) {
+        const s = await readScreenshot(look(), bar, size); if (run !== S) return;
+        const got = parseLoads(s.words, cities); got.loads.push(...skippedRows(got, s.lines, s.cap)); got.loads.sort((a, b) => a.y0 - b.y0);
+        const clear = got.loads.filter(l => !open(l)).length; if (clear > most || (clear === most && got.loads.length > r.loads.length)) { most = clear; shot = s; r = got; }
+        if ((r.loads.length && clear >= r.loads.length * 0.75) || Date.now() - t > 20000) break;
+      }
+      // Rows were seen but not one city could be made out: taking it again is quicker than fixing every row.
+      const blank = r.loads.length >= 3 && r.loads.flatMap(l => [l.origin, l.dest]).filter(p => p.city && cities.anywhere(p.city)).length < r.loads.length * 0.4;
+      if (!r.loads.length || blank) throw Object.assign(new Error(`${seen.lines.length} lines, ${shot.words.length} words, ${blank ? "no clear cities" : "no loads"}, letters ${seen.letters}px tall`), { kind: blank || (seen.letters && seen.letters < 8) ? "toosmall" : "noloads" });
       shot.id = S.shots.length; S.shots.push(shot); shot.found = r.loads.length;
       await secondLook(shot, r); if (run !== S) return;
       if (r.sure === false) S.sure = false;
+      if (seen.letters < 9 && r.loads.filter(open).length >= 3) S.small = true;
       addLoads(r.loads, shot.id);
     } catch (e) {
       console.warn(e); if (run !== S) return;
       const kind = WHY[e?.kind] ? e.kind : "other"; S.error = WHY[kind];
       S.stuck = { seen: seen?.image ? seen : null, about: `${kind}: ${e?.message || e}${seen?.image ? ` | picture ${seen.image.width}x${seen.image.height}` : ""} | file type ${f.type || "none"}` };
       // The picture is fine but this computer can't read it: go straight to typing it in.
-      if (seen?.image && kind !== "noloads") byHand();
+      if (seen?.image && kind !== "noloads" && kind !== "toosmall") byHand();
     }
     S.reading--; render();
   }
   clearInterval(clock);
 }
+// The picture that was added, so people can see if it was the right one.
+function small(im) { const k = Math.min(1, 1200 / im.width), c = el("canvas", { width: Math.round(im.width * k), height: Math.round(im.height * k), role: "img", ariaLabel: "The picture you added" }); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c; }
 // Shows the screenshot with one row to fill in for each line that looks like a load.
 function byHand() {
   const { seen } = S.stuck; if (!seen) return; S.stuck.seen = null;
@@ -1389,6 +1522,7 @@ function render() {
   const busy = S.reading > 0, any = S.shots.some(s => s.found) || S.loads.length || S.left.length || busy;
   document.body.classList.toggle("working", !!any);
   $("errtext").textContent = S.error; $("error").hidden = !S.error; $("byhand").hidden = !S.stuck?.seen; $("copy").hidden = !S.stuck; $("copy").textContent = "Copy details"; $("details").hidden = true; slowly();
+  $("got").replaceChildren(...(S.error && S.stuck?.seen ? [small(S.stuck.seen.original)] : []));
   if ($("notes").value !== S.notes) $("notes").value = S.notes;
   $("reading").hidden = !busy; if (!busy) $("reading").firstElementChild.style.setProperty("--p", 4);
   $("work").hidden = !any; $("foot").hidden = !any; $("again").hidden = !any; $("more").hidden = busy;
@@ -1396,7 +1530,7 @@ function render() {
   const typing = S.loads.length > 0 && S.loads.every(l => l.typed && open(l));
   $("q1").textContent = typing ? "Type in your loads" : S.loads.length ? `${plural(S.loads.length, "load")} found. Are any of them Van?` : busy ? "Reading your screenshot" : "No loads to post";
   $("q1sub").textContent = typing ? "There's one row for each line of your screenshot. Remove the ones that aren't loads." : S.loads.length ? "Tick the Van loads. Everything else posts as Power Only. Tick Ready now to put READY NOW in that load's comments." : "";
-  $("unsure").hidden = S.sure || !S.loads.length;
+  $("unsure").hidden = S.sure || !S.loads.length; $("small").hidden = !S.small || !S.loads.some(open);
   $("loads").replaceChildren(...S.loads.map(loadRow));
   $("left").hidden = !S.left.length;
   $("left").textContent = S.left.length ? `Left off on purpose: ${S.left.map(l => `${l.origin.city}, ${l.origin.state} to ${l.dest.city}, ${l.dest.state}`).join("; ")}.` : "";
@@ -1474,6 +1608,20 @@ addEventListener("drop", e => { e.preventDefault(); depth = 0; document.body.cla
 window.__loads = () => S.loads.concat(S.left).sort((a, b) => a.id - b.id).map(l => ({ t: `${l.origin.city}, ${l.origin.state} > ${l.dest.city}, ${l.dest.state}`, ask: open(l), fixed: l.origin.how === "fixed" || l.dest.how === "fixed" })); // used by the tests
 render();
 setTimeout(() => Reader.start().catch(() => {}), 50); // get the reader ready while they grab a screenshot
+// People leave this tab open for days. When a newer version is out, switch to it, but never while someone is in the middle of something.
+let checked = 0;
+async function newest() {
+  if (!/^https?:$/.test(location.protocol) || Date.now() - checked < 300000) return; checked = Date.now();
+  try {
+    const now = (await (await fetch("version.txt", { cache: "no-store" })).text()).trim();
+    if (!/^[0-9a-f]{7}$/.test(now) || now === PAGE_VERSION || sessionStorage.getItem("tried") === now) return;
+    // Only when the new page itself has arrived: the website can take a few minutes to catch up.
+    const page = await (await fetch(location.pathname, { cache: "reload" })).text(); if (!page.includes(`PAGE_VERSION = "${now}"`)) return;
+    if (S.reading || S.loads.length || S.left.length || S.error || S.notes) { checked = 0; return; }
+    sessionStorage.setItem("tried", now); location.reload();
+  } catch { /* offline, or blocked: carry on with this version */ }
+}
+newest(); document.addEventListener("visibilitychange", () => { if (!document.hidden) newest(); });
 }
 </script>
 </body>

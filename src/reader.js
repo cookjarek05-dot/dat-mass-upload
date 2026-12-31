@@ -121,28 +121,46 @@ function scrambled() {
 }
 
 // Dark text on white, whatever the row colors were, with table lines removed.
-function cleanUp(src) {
+function cleanUp(src, size = 8) {
   const w = src.width, h = src.height, px = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h), d = px.data;
   const g = new Uint8Array(w * h);
   for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
   // Background = the most common shade in a small window around each spot
-  const SX = 16, SY = 2, RX = 32, RY = 6, bw = Math.ceil(w / SX), bh = Math.ceil(h / SY), bg = new Uint8Array(bw * bh), hist = new Uint16Array(32);
+  const SX = 16, SY = 2, RY = Math.max(6, Math.round(size)), RX = Math.max(32, RY * 4), hop = RY > 9 ? 2 : 1, bw = Math.ceil(w / SX), bh = Math.ceil(h / SY), bg = new Uint8Array(bw * bh), hist = new Uint16Array(32);
   for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
     hist.fill(0);
     const cx = bx * SX + SX / 2, cy = by * SY + 1, xa = Math.max(0, cx - RX), xb = Math.min(w, cx + RX), ya = Math.max(0, cy - RY), yb = Math.min(h, cy + RY);
-    for (let y = ya; y < yb; y++) for (let x = xa, k = y * w + xa; x < xb; x += 2, k += 2) hist[g[k] >> 3]++;
+    for (let y = ya; y < yb; y += hop) for (let x = xa, k = y * w + xa; x < xb; x += 2, k += 2) hist[g[k] >> 3]++;
     let m = 0; for (let i = 1; i < 32; i++) if (hist[i] > hist[m]) m = i;
     bg[by * bw + bx] = m * 8 + 4;
   }
   const ink = new Uint8Array(w * h);
   for (let y = 0, k = 0; y < h; y++) { const r = (y / SY | 0) * bw; for (let x = 0; x < w; x++, k++) { const v = Math.abs(g[k] - bg[r + (x / SX | 0)]); ink[k] = v < 14 ? 0 : v; } }
   // Table lines: long unbroken runs of ink
-  const HR = 60, VR = 34;
-  for (let y = 0; y < h; y++) for (let x = 0, s = 0; x <= w; x++) if (x === w || !ink[y * w + x]) { if (x - s > HR) for (let q = s; q < x; q++) ink[y * w + q] = 0; s = x + 1; }
-  for (let x = 0; x < w; x++) for (let y = 0, s = 0; y <= h; y++) if (y === h || !ink[y * w + x]) { if (y - s > VR) for (let q = s; q < y; q++) ink[q * w + x] = 0; s = y + 1; }
-  for (let k = 0, i = 0; k < ink.length; k++, i += 4) { d[i] = d[i + 1] = d[i + 2] = Math.max(0, 255 - ink[k] * 1.35); d[i + 3] = 255; }
+  // that are also thin. Letters that touch each other make long runs too, but they are never thin.
+  const cap = textSize(ink, w, h) || 8, HR = Math.max(60, cap * 6), VR = Math.max(34, cap * 3), thin = Math.max(3, Math.round(cap * 0.4)), tallAt = new Uint16Array(w * h), gone = [];
+  for (let x = 0; x < w; x++) for (let y = 0, s = 0; y <= h; y++) if (y === h || !ink[y * w + x]) { for (let q = s; q < y; q++) tallAt[q * w + x] = y - s; s = y + 1; }
+  for (let y = 0; y < h; y++) for (let x = 0, s = 0; x <= w; x++) if (x === w || !ink[y * w + x]) {
+    const n = x - s;
+    if (n > HR) { let t = 0; for (let q = s; q < x; q++) t += tallAt[y * w + q] <= thin; if (t > n * 0.8) gone.push([y * w + s, n, 1]); }
+    else if (n > 0 && n <= thin) for (let q = s; q < x; q++) if (tallAt[y * w + q] > VR) tallAt[y * w + q] = 65535; // part of something tall and thin
+    s = x + 1;
+  }
+  for (let x = 0; x < w; x++) for (let y = 0, s = 0; y <= h; y++) if (y === h || !ink[y * w + x]) { if (y - s > VR) { let t = 0; for (let q = s; q < y; q++) t += tallAt[q * w + x] === 65535; if (t > (y - s) * 0.6) gone.push([s * w + x, y - s, w]); } s = y + 1; }
+  for (const [at, n, step] of gone) for (let i = 0, k = at; i < n; i++, k += step) ink[k] = 0;
+  // Pale or blurry text is brought up to full black.
+  const seen = new Uint32Array(256); let total = 0; for (const v of ink) if (v > 40) { seen[v]++; total++; }
+  let top = 255; for (let n = 0; top > 60 && n < total * 0.1; top--) n += seen[top];
+  const boost = Math.min(3, Math.max(1.35, 235 / top));
+  for (let k = 0, i = 0; k < ink.length; k++, i += 4) { d[i] = d[i + 1] = d[i + 2] = Math.max(0, 255 - ink[k] * boost); d[i + 3] = 255; }
   const flat = document.createElement("canvas"); flat.width = w; flat.height = h; flat.getContext("2d").putImageData(px, 0, 0);
-  return { flat, ink, w, h };
+  return { flat, ink, w, h, cap };
+}
+
+// How tall the letters are, going by the pieces of ink that are shaped like letters.
+function textSize(ink, w, h) {
+  const tall = blobs(ink, w, h, 0).map(b => ({ h: b.y1 - b.y0, w: b.x1 - b.x0 })).filter(b => b.h >= 3 && b.h <= 90 && b.w >= 2 && b.w <= b.h * 3).map(b => b.h).sort((a, b) => a - b);
+  return tall.length < 4 ? 0 : tall[Math.floor(tall.length * 0.7)];
 }
 
 // Groups touching ink into boxes. "reach" joins ink that is up to that many pixels apart sideways.
@@ -208,15 +226,53 @@ const readLines = async (list, progress) => { const got = await Reader.readAll(l
 async function lookAt(file) {
   const image = await openPicture(file);
   if (scrambled()) return { image, lines: [], scrambled: true };
-  const clean = cleanUp(image); return { image, clean, ...findLines(clean) };
+  let v = view(image); const letters = v.clean.cap, k = fit(v), size = k === 1 ? v.clean.cap || 8 : BEST;
+  if (k !== 1 || size > 9) v = view(k === 1 ? image : turned(image, k, 0), size);
+  const tilt = tiltOf(v.clean, v.cap);
+  if (tilt) v = view(turned(image, k, -tilt), size);
+  // Another try at a different size, for when the first one doesn't give much.
+  const again = () => view(turned(image, k * 1.5 * v.image.width * v.image.height > 16e6 ? k * 0.7 : k * 1.5, -tilt), size * 1.5);
+  return { ...v, original: image, letters, again };
 }
-async function readScreenshot({ image, clean, cap, lines }, progress) {
-  const words = (await readLines(lines.map(l => lineJob(clean.flat, l, l.cells, cap, 26)), progress)).flat();
+const view = (image, size) => { const clean = cleanUp(image, size); return { image, clean, ...findLines(clean) }; };
+// The text reader and the steps above work best with letters about 11 pixels tall.
+const BEST = 11, fit = (v, cap = v.clean.cap) => {
+  const px = v.image.width * v.image.height; if (!cap || (cap >= 8 && cap <= 15)) return 1;
+  return Math.min(4, Math.sqrt(16e6 / px), Math.max(0.2, BEST / cap));
+};
+// A copy of the picture at another size, straightened.
+function turned(src, k, deg) {
+  const r = deg * Math.PI / 180, sin = Math.abs(Math.sin(r)), cos = Math.abs(Math.cos(r)), w = src.width * k, h = src.height * k, c = document.createElement("canvas");
+  c.width = Math.round(w * cos + h * sin); c.height = Math.round(h * cos + w * sin);
+  const g = c.getContext("2d", { willReadFrequently: true }), e = src.getContext("2d").getImageData(0, 0, 1, 1).data;
+  g.fillStyle = `rgb(${e[0]},${e[1]},${e[2]})`; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.translate(c.width / 2, c.height / 2); g.rotate(r); g.drawImage(src, -w / 2, -h / 2, w, h); return c;
+}
+// How many degrees the picture leans. Straight rows of text leave clear gaps between them, so the right angle is the one with the clearest gaps.
+function tiltOf({ ink, w, h }, cap) {
+  const pts = []; const step = Math.max(1, Math.floor(cap / 5)); for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (ink[y * w + x] > 60) pts.push(x - w / 2, y);
+  if (pts.length < 400) return 0;
+  const skip = 2 * Math.max(1, Math.ceil(pts.length / 80000)), size = Math.max(2, cap / 4), span = Math.ceil(w * 0.12), rows = new Float64Array(Math.ceil((h + span * 2) / size) + 2);
+  const sharp = deg => { rows.fill(0); const t = Math.tan(deg * Math.PI / 180); for (let i = 0; i < pts.length; i += skip) rows[((pts[i + 1] - pts[i] * t + span) / size) | 0]++; let s = 0; for (const r of rows) s += r * r; return s; };
+  const flat = sharp(0); let best = flat, at = 0;
+  for (let d = -6; d <= 6; d += 0.5) { const s = sharp(d); if (s > best) { best = s; at = d; } }
+  for (let d = at - 0.4; d <= at + 0.41; d += 0.1) { const s = sharp(d); if (s > best) { best = s; at = d; } }
+  return Math.abs(at) >= 0.3 && best > flat * 1.12 ? at : 0;
+}
+async function readScreenshot({ image, clean, cap, lines }, progress, size = 26) {
+  const read = await readLines(lines.map(l => lineJob(clean.flat, l, l.cells, cap, size)), progress);
+  // Now and then a clear line comes back empty. Try those again at other sizes and keep the fullest answer.
+  const thin = (words, l) => l.cells.length > 2 && words.length < l.cells.length * 0.7;
+  for (const other of [size + 8, size - 5]) {
+    const poor = lines.map((l, i) => i).filter(i => thin(read[i], lines[i])); if (!poor.length) break;
+    (await readLines(poor.map(i => lineJob(clean.flat, lines[i], lines[i].cells, cap, other)))).forEach((w, j) => { if (w.length > read[poor[j]].length) read[poor[j]] = w; });
+  }
+  const words = read.flat();
   // A closer second look at one spot, at three other sizes.
   const lookAgain = async box => {
     const cy = (box.y0 + box.y1) / 2, line = lines.filter(l => l.y0 <= cy && l.y1 >= cy).sort((a, b) => Math.abs(a.y0 + a.y1 - 2 * cy) - Math.abs(b.y0 + b.y1 - 2 * cy))[0];
     const cells = line ? line.cells.filter(c => c.x1 > box.x0 && c.x0 < box.x1) : [];
     return cells.length ? readLines([20, 32, 40].map(size => lineJob(clean.flat, line, cells, cap, size))) : [];
   };
-  return { image, words, lookAgain };
+  return { image, words, lines: lines.map((l, i) => ({ y0: l.y0, y1: l.y1, xs: l.cells.map(c => c.x0), text: read[i].map(w => w.text).join(" ") })), cap, lookAgain };
 }

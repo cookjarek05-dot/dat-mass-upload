@@ -85,6 +85,49 @@ const TAGS = [
 ];
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 
+const NAMES = "Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware District_of_Columbia Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada New_Hampshire New_Jersey New_Mexico New_York North_Carolina North_Dakota Ohio Oklahoma Oregon Pennsylvania Rhode_Island South_Carolina South_Dakota Tennessee Texas Utah Vermont Virginia Washington West_Virginia Wisconsin Wyoming".split(" ").map(n => n.replace(/_/g, " ").toLowerCase());
+const CODES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+// Screens write places in different ways: "Perris, California", "Perris/CA", "CA - Perris", or the state on the next line.
+// This puts them all into the usual order, city then two-letter state. It only moves things when the city really exists in that state.
+function usualOrder(W, H, cities) {
+  const mid = w => (w.y0 + w.y1) / 2, bare = ws => ws.map(w => w.text).join(" ").replace(/[,.;:\-\s]+$/, "");
+  const rows = () => { const out = []; for (const w of [...W].sort((a, b) => mid(a) - mid(b))) { const l = out[out.length - 1]; if (l && Math.abs(mid(l[0]) - mid(w)) < H * 0.55) l.push(w); else out.push([w]); } out.forEach(l => l.sort((a, b) => a.x0 - b.x0)); return out; };
+  const joined = (ws, i) => i > 0 && ws[i].x0 - ws[i - 1].x1 <= H * 1.3;
+  // The known city that ends just before word i, or starts at word i: how many words it is, or 0.
+  const before = (ws, i, st) => { for (let k = 4; k > 0; k--) if (i - k >= 0 && ws.slice(i - k + 1, i).every((_, j) => joined(ws, i - k + 1 + j)) && cities.exact(bare(ws.slice(i - k, i)), st)) return k; return 0; };
+  const after = (ws, i, st) => { for (let k = 4; k > 0; k--) if (i + k <= ws.length && ws.slice(i + 1, i + k).every((_, j) => joined(ws, i + 1 + j)) && cities.exact(bare(ws.slice(i, i + k)), st)) return k; return 0; };
+  // "Perris/CA" and "Perris - CA"
+  for (const w of [...W]) { const m = w.text.match(/^([A-Za-z][A-Za-z.']+)[\/\-]([A-Z]{2})$/); if (m && STATE_SET.has(m[2])) { const cut = w.x0 + (w.x1 - w.x0) * (m[1].length + 0.5) / w.text.length; W.splice(W.indexOf(w), 1, { ...w, text: m[1] + ",", x1: cut - 1 }, { ...w, text: m[2], x0: cut + 1 }); } }
+  for (const ws of rows()) for (let i = 1; i + 1 < ws.length; i++) if (/^[-\/]$/.test(ws[i].text) && STATE_SET.has(ws[i + 1].text) && joined(ws, i) && joined(ws, i + 1) && before(ws, i, ws[i + 1].text)) { W.splice(W.indexOf(ws[i]), 1); if (!/,$/.test(ws[i - 1].text)) ws[i - 1].text += ","; }
+  for (const w of [...W]) { const m = w.text.match(/^([A-Z]{2})to$/); if (m && STATE_SET.has(m[1])) { w.text = m[1]; w.x1 -= (w.x1 - w.x0) / 2; } } // "CAto", with the space lost
+  // "Perris, California"
+  for (const ws of rows()) for (let i = 1; i < ws.length; i++) for (const n of [3, 2, 1]) {
+    if (i + n > ws.length || !ws.slice(i + 1, i + n).every((_, j) => joined(ws, i + 1 + j))) continue;
+    const at = NAMES.indexOf(bare(ws.slice(i, i + n)).toLowerCase()), next = ws[i + n]; if (at < 0) continue;
+    if (next && joined(ws, i + n) && !/^(\d{5}|usa?\b|[-\u2013\u2014\u2192>]|to$)/i.test(next.text)) continue;
+    if (!before(ws, i, CODES[at]) && !/,$/.test(ws[i - 1].text)) continue;
+    ws[i].text = CODES[at]; ws[i].x1 = ws[i + n - 1].x1; for (const w of ws.splice(i + 1, n - 1)) W.splice(W.indexOf(w), 1); break;
+  }
+  const lines = rows(), usual = [], flipped = [], under = [];
+  lines.forEach((ws, r) => ws.forEach((w, i) => {
+    if (!STATE_SET.has(w.text)) return;
+    if (before(ws, i, w.text)) { usual.push(w); return; }
+    const j = i + 1 + /^[-\/,|]$/.test(ws[i + 1]?.text || ""), k = after(ws, j, w.text); if (k) flipped.push({ w, last: ws[j + k - 1], dash: j > i + 1 ? ws[i + 1] : null });
+    // The piece of text in the same column, on the line above
+    const start = joined(ws, i) ? (() => { let s = i; while (joined(ws, s)) s--; return s; })() : i, here = ws.slice(start, i);
+    for (let q = r - 1; q >= 0 && mid(w) - mid(lines[q][0]) < H * 2.6; q--) {
+      const up = lines[q], s = up.findIndex((u, a) => Math.abs(u.x0 - ws[start].x0) < H * 0.8 && !joined(up, a)); if (s < 0) continue;
+      let e = s + 1; while (e < up.length && joined(up, e)) e++;
+      if (cities.exact(bare([...up.slice(s, e), ...here]), w.text)) under.push({ w, up: up.slice(s, e), here }); break;
+    }
+  }));
+  const mostly = list => list.length && usual.length <= list.length * 0.2;
+  if (mostly(under) || under.some(u => u.here.length)) for (const { w, up, here } of under) {
+    if (here.length) up.forEach(u => Object.assign(u, { y0: here[0].y0, y1: here[0].y1, x0: here[0].x0 - 2, x1: here[0].x0 - 1 })); // "Locust" above "Grove, GA"
+    else if (mostly(under)) { const l = up[up.length - 1]; if (!/,$/.test(l.text)) l.text += ","; Object.assign(w, { y0: l.y0, y1: l.y1, x0: l.x1 + H * 0.4, x1: l.x1 + H * 1.6 }); }
+  } else if (mostly(flipped)) for (const { w, last, dash } of flipped) { if (dash) W.splice(W.indexOf(dash), 1); if (!/,$/.test(last.text)) last.text += ","; Object.assign(w, { x0: last.x1 + H * 0.4, x1: last.x1 + H * 1.2 }); }
+}
+
 function parseLoads(words, cities) {
   // 1. Split glued words such as "Perris,CA" and "CA92571"
   const W = [];
@@ -100,6 +143,8 @@ function parseLoads(words, cities) {
   }
   if (!W.length) return { loads: [], stops: 0 };
   const H = median(W.filter(w => /[A-Za-z0-9]{2}/.test(w.text)).map(w => w.y1 - w.y0)) || 12;
+
+  usualOrder(W, H, cities);
 
   // 2. Gather words into text lines
   const lines = [];
@@ -177,7 +222,9 @@ function parseLoads(words, cities) {
 
   // Lines with two dates (pickup and delivery) are one load each on a table-style screen.
   const DATE = /^\(?\d{1,2}[\/.\-]\d{1,2}([\/.\-](\d{2}|\d{4}(\d{1,2}:?\d{2})?))?\)?,?$/; // also 12/28/20261430, with the space lost
-  const dated = lines.filter(l => l.words.filter(w => DATE.test(w.text)).length >= 2);
+  // Smudged ones ("1228/20267430") count too.
+  const isDate = t => DATE.test(t) || (/^[A-Z(]?\d{1,4}\/[\d\/]{4,13}\)?,?$/.test(t) && t.replace(/\D/g, "").length >= 6);
+  const dated = lines.filter(l => l.words.filter(w => isDate(w.text)).length >= 2);
   // A known city sitting in a city column, but with its state unread, still counts as a stop to ask about.
   const cityCols = []; for (const s of stops) if (!cityCols.some(x => Math.abs(x - s.x0) < H)) cityCols.push(s.x0);
   const seenIn = new Map();
@@ -241,7 +288,10 @@ function parseLoads(words, cities) {
   // Two dates per line and cities in two separate columns: a table with one load per line.
   const across = Math.max(...stops.map(s => s.x0)) - Math.min(...stops.map(s => s.x0)) > H * 8;
   const datedRows = dated.length >= 1 && across && dated.length >= withStops.length * 0.7;
-  if (multi >= withStops.length * 0.5 || rowEach || datedRows) {
+  // A state standing alone in a column of states, with no city read beside it: that city is cut off or unreadable, but the line is still a whole load.
+  const lost = l => l.words.find((w, i) => STATE_SET.has(w.text) && inStateCol(w) && !l.stops.some(s => i >= s.first && i <= s.last));
+  const halves = withStops.length >= 2 && withStops.filter(l => l.stops.length === 1 && lost(l)).length >= withStops.length * 0.6;
+  if (multi >= withStops.length * 0.5 || rowEach || datedRows || halves) {
     mode = "row";
     groups = withStops.map(l => ({ stops: [...l.stops], line: l }));
     // A row that lost one city still counts as a load. Work out which side is missing.
@@ -249,7 +299,8 @@ function parseLoads(words, cities) {
     const xs = stops.map(s => s.x0);
     const ox = full.length ? median(full.map(l => l.stops[0].x0)) : Math.min(...xs), dx = full.length ? median(full.map(l => l.stops[l.stops.length - 1].x0)) : Math.max(...xs);
     for (const g of groups) if (g.stops.length === 1) {
-      const s = g.stops[0];
+      const s = g.stops[0], other = lost(g.line);
+      if (other) { if (other.x0 > s.x0) g.stops.push({ ...BLANK }); else g.stops.unshift({ ...BLANK }); continue; }
       if (Math.abs(s.x0 - ox) <= Math.abs(s.x0 - dx)) g.stops.push({ ...BLANK }); else g.stops.unshift({ ...BLANK });
     }
     // A numbered row where neither city could be read is still a load.
@@ -261,6 +312,8 @@ function parseLoads(words, cities) {
     // Column headings are not a load: no numbers on the line and no clear city, while the real rows have numbers.
     const hasNumber = g => g.line.words.some(w => /\d/.test(w.text)), clearCity = g => g.stops.some(s => s.how === "exact" || s.how === "fixed");
     if (groups.filter(hasNumber).length >= groups.length * 0.7) groups = groups.filter(g => hasNumber(g) || clearCity(g));
+    const TITLE = /^(load|loads|(?:o|d|orig|dest|origin)\.?city|order|origin|orig|pickup|pick|up|dest|destination|delivery|del|city|state|st|zip|from|to|o|d|p\/?u|date|time|equip|equipment|weight|miles|rate|status|customer|ship|shipper|consignee|#|no)[.:#]?$/i;
+    groups = groups.filter(g => clearCity(g) || hasNumber(g) || g.line.words.filter(w => TITLE.test(w.text)).length < g.line.words.length * 0.6);
     groups.sort((a, b) => a.line.cy - b.line.cy);
   } else {
     mode = "stack";
@@ -332,6 +385,17 @@ function parseLoads(words, cities) {
   return { loads, sure, numbers, mode, textHeight: H, stops: stops.length };
 }
 
+// Counts the rows in the picture itself. A row that lines up with the loads but didn't become one is added, to be asked about.
+function skippedRows(r, lines, cap) {
+  if (r.mode !== "row" && r.mode !== "columns") return [];
+  const inside = (l, x) => { const m = (l.y0 + l.y1) / 2; return m >= x.y0 - cap * 0.5 && m <= x.y1 + cap * 0.5; };
+  const rows = lines.filter(l => r.loads.some(x => inside(l, x))), usual = median(rows.map(l => l.xs.length)); if (usual < 3) return [];
+  const columns = []; for (const x of rows.flatMap(l => l.xs)) { const c = columns.find(c => Math.abs(c.x - x) < cap); if (c) c.n++; else columns.push({ x, n: 1 }); }
+  const lined = l => l.xs.filter(x => columns.some(c => c.n >= Math.max(1, rows.length * 0.4) && Math.abs(c.x - x) < cap)).length;
+  return lines.filter(l => !rows.includes(l) && l.xs.length >= usual * 0.6 && lined(l) >= Math.max(3, usual * 0.6) && (/\d/.test(l.text) || l.text.length < 6))
+    .map(l => ({ origin: { city: "", state: "", how: "missing", box: null }, dest: { city: "", state: "", how: "missing", box: null }, y0: l.y0, y1: l.y1 }));
+}
+
 // Pasted rows: give each line a row and each tab-separated cell a column, then reuse the same logic.
 function wordsFromText(text) {
   const out = [];
@@ -384,4 +448,4 @@ function buildCsv(loads, start, end, rules, notes) {
   const p2 = n => String(n).padStart(2, "0");
   return { errors: [], text: [HEADER, ...rows.map(r => r.map(cell).join(","))].join("\r\n") + "\r\n", name: `dat_upload_${p2(start.getMonth() + 1)}${p2(start.getDate())}${start.getFullYear()}.csv` };
 }
-if (typeof module !== "undefined") module.exports = { cleanNote, commentFor, makeCities, parseLoads, wordsFromText, parseCityState, buildCsv, swapped, isSkipped, HEADER };
+if (typeof module !== "undefined") module.exports = { skippedRows, cleanNote, commentFor, makeCities, parseLoads, wordsFromText, parseCityState, buildCsv, swapped, isSkipped, HEADER };

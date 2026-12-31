@@ -30,7 +30,8 @@ const WHY = {
   badpicture: "That picture is damaged or didn't finish saving. Take the screenshot again and paste it.",
   scrambled: "A privacy setting in this browser scrambles pictures, so this one can't be read. Type the loads in from your screenshot below.",
   noreader: "This computer is blocking the part that reads pictures. Type the loads in from your screenshot below. Everything else works the same.",
-  noloads: "No loads found in that picture. Make sure the origin and destination columns are showing, zoom your TMS in a bit, and take it again.",
+  noloads: "No loads found in the picture below. If it's the right one, make sure the origin and destination columns are showing, then hold Ctrl and press + twice in your TMS and take it again.",
+  toosmall: "The words in the picture below are too small or blurry to read. In your TMS, hold Ctrl and press + twice to zoom in, then take the screenshot again.",
   other: "Something went wrong reading that picture. Type the loads in from your screenshot below, or try again.",
 };
 async function takeImages(files) {
@@ -42,25 +43,36 @@ async function takeImages(files) {
     try {
       seen = await lookAt(f); if (run !== S) return;
       if (seen.scrambled) throw Object.assign(new Error("picture was scrambled"), { kind: "scrambled" });
-      const shot = await readScreenshot(seen, p => { $("reading").firstElementChild.style.setProperty("--p", Math.round(4 + p * 96)); });
-      if (run !== S) return;
-      const r = parseLoads(shot.words, cities);
-      if (!r.loads.length) throw Object.assign(new Error(`${seen.lines.length} lines, ${shot.words.length} words, no loads`), { kind: "noloads" });
+      const bar = p => { $("reading").firstElementChild.style.setProperty("--p", Math.round(4 + p * 96)); }, t = Date.now();
+      let shot = null, r = null, most = -1;
+      // Usually one try is enough. If it leaves gaps, read the picture again another way and keep the better answer.
+      for (const [look, size] of [[() => seen, 26], [() => seen, 36], [seen.again, 26]]) {
+        const s = await readScreenshot(look(), bar, size); if (run !== S) return;
+        const got = parseLoads(s.words, cities); got.loads.push(...skippedRows(got, s.lines, s.cap)); got.loads.sort((a, b) => a.y0 - b.y0);
+        const clear = got.loads.filter(l => !open(l)).length; if (clear > most || (clear === most && got.loads.length > r.loads.length)) { most = clear; shot = s; r = got; }
+        if ((r.loads.length && clear >= r.loads.length * 0.75) || Date.now() - t > 20000) break;
+      }
+      // Rows were seen but not one city could be made out: taking it again is quicker than fixing every row.
+      const blank = r.loads.length >= 3 && r.loads.flatMap(l => [l.origin, l.dest]).filter(p => p.city && cities.anywhere(p.city)).length < r.loads.length * 0.4;
+      if (!r.loads.length || blank) throw Object.assign(new Error(`${seen.lines.length} lines, ${shot.words.length} words, ${blank ? "no clear cities" : "no loads"}, letters ${seen.letters}px tall`), { kind: blank || (seen.letters && seen.letters < 8) ? "toosmall" : "noloads" });
       shot.id = S.shots.length; S.shots.push(shot); shot.found = r.loads.length;
       await secondLook(shot, r); if (run !== S) return;
       if (r.sure === false) S.sure = false;
+      if (seen.letters < 9 && r.loads.filter(open).length >= 3) S.small = true;
       addLoads(r.loads, shot.id);
     } catch (e) {
       console.warn(e); if (run !== S) return;
       const kind = WHY[e?.kind] ? e.kind : "other"; S.error = WHY[kind];
       S.stuck = { seen: seen?.image ? seen : null, about: `${kind}: ${e?.message || e}${seen?.image ? ` | picture ${seen.image.width}x${seen.image.height}` : ""} | file type ${f.type || "none"}` };
       // The picture is fine but this computer can't read it: go straight to typing it in.
-      if (seen?.image && kind !== "noloads") byHand();
+      if (seen?.image && kind !== "noloads" && kind !== "toosmall") byHand();
     }
     S.reading--; render();
   }
   clearInterval(clock);
 }
+// The picture that was added, so people can see if it was the right one.
+function small(im) { const k = Math.min(1, 1200 / im.width), c = el("canvas", { width: Math.round(im.width * k), height: Math.round(im.height * k), role: "img", ariaLabel: "The picture you added" }); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c; }
 // Shows the screenshot with one row to fill in for each line that looks like a load.
 function byHand() {
   const { seen } = S.stuck; if (!seen) return; S.stuck.seen = null;
@@ -215,6 +227,7 @@ function render() {
   const busy = S.reading > 0, any = S.shots.some(s => s.found) || S.loads.length || S.left.length || busy;
   document.body.classList.toggle("working", !!any);
   $("errtext").textContent = S.error; $("error").hidden = !S.error; $("byhand").hidden = !S.stuck?.seen; $("copy").hidden = !S.stuck; $("copy").textContent = "Copy details"; $("details").hidden = true; slowly();
+  $("got").replaceChildren(...(S.error && S.stuck?.seen ? [small(S.stuck.seen.original)] : []));
   if ($("notes").value !== S.notes) $("notes").value = S.notes;
   $("reading").hidden = !busy; if (!busy) $("reading").firstElementChild.style.setProperty("--p", 4);
   $("work").hidden = !any; $("foot").hidden = !any; $("again").hidden = !any; $("more").hidden = busy;
@@ -222,7 +235,7 @@ function render() {
   const typing = S.loads.length > 0 && S.loads.every(l => l.typed && open(l));
   $("q1").textContent = typing ? "Type in your loads" : S.loads.length ? `${plural(S.loads.length, "load")} found. Are any of them Van?` : busy ? "Reading your screenshot" : "No loads to post";
   $("q1sub").textContent = typing ? "There's one row for each line of your screenshot. Remove the ones that aren't loads." : S.loads.length ? "Tick the Van loads. Everything else posts as Power Only. Tick Ready now to put READY NOW in that load's comments." : "";
-  $("unsure").hidden = S.sure || !S.loads.length;
+  $("unsure").hidden = S.sure || !S.loads.length; $("small").hidden = !S.small || !S.loads.some(open);
   $("loads").replaceChildren(...S.loads.map(loadRow));
   $("left").hidden = !S.left.length;
   $("left").textContent = S.left.length ? `Left off on purpose: ${S.left.map(l => `${l.origin.city}, ${l.origin.state} to ${l.dest.city}, ${l.dest.state}`).join("; ")}.` : "";
@@ -300,4 +313,18 @@ addEventListener("drop", e => { e.preventDefault(); depth = 0; document.body.cla
 window.__loads = () => S.loads.concat(S.left).sort((a, b) => a.id - b.id).map(l => ({ t: `${l.origin.city}, ${l.origin.state} > ${l.dest.city}, ${l.dest.state}`, ask: open(l), fixed: l.origin.how === "fixed" || l.dest.how === "fixed" })); // used by the tests
 render();
 setTimeout(() => Reader.start().catch(() => {}), 50); // get the reader ready while they grab a screenshot
+// People leave this tab open for days. When a newer version is out, switch to it, but never while someone is in the middle of something.
+let checked = 0;
+async function newest() {
+  if (!/^https?:$/.test(location.protocol) || Date.now() - checked < 300000) return; checked = Date.now();
+  try {
+    const now = (await (await fetch("version.txt", { cache: "no-store" })).text()).trim();
+    if (!/^[0-9a-f]{7}$/.test(now) || now === PAGE_VERSION || sessionStorage.getItem("tried") === now) return;
+    // Only when the new page itself has arrived: the website can take a few minutes to catch up.
+    const page = await (await fetch(location.pathname, { cache: "reload" })).text(); if (!page.includes(`PAGE_VERSION = "${now}"`)) return;
+    if (S.reading || S.loads.length || S.left.length || S.error || S.notes) { checked = 0; return; }
+    sessionStorage.setItem("tried", now); location.reload();
+  } catch { /* offline, or blocked: carry on with this version */ }
+}
+newest(); document.addEventListener("visibilitychange", () => { if (!document.hidden) newest(); });
 }
