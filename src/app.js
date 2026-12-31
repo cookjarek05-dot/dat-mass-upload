@@ -11,7 +11,7 @@ const NS = "http://www.w3.org/2000/svg";
 function rig(van, both) {
   const s = document.createElementNS(NS, "svg"), group = (cls, uses) => { const g = document.createElementNS(NS, "g"); g.setAttribute("class", cls); for (const [id, x, y, w, h] of uses) { const u = document.createElementNS(NS, "use"); u.setAttribute("href", id); for (const [k, v] of Object.entries({ x, y, width: w, height: h })) u.setAttribute(k, v); g.append(u); } s.append(g); };
   s.setAttribute("aria-hidden", "true"); s.setAttribute("viewBox", van || both ? "0 0 580 152" : "328 0 252 152");
-  if (van || both) group("tr", [["#trailer-body", 0, 0, 410, 160], ["#hd", 164, 20, 80, 80], ["#wheel", 34, 114, 36, 36], ["#wheel", 74, 114, 36, 36]]);
+  if (van || both) group("tr", [["#trailer-body", 0, 0, 410, 160], ["#badge", 164, 20, 80, 80], ["#wheel", 34, 114, 36, 36], ["#wheel", 74, 114, 36, 36]]);
   group("solo", [["#tractor-body", 330, 0, 250, 160], ["#wheel", 334, 114, 36, 36], ["#wheel", 372, 114, 36, 36], ["#wheel", 517, 114, 36, 36]]);
   if (!van && !both) s.classList.add("bob");
   return s;
@@ -82,7 +82,7 @@ function byHand() {
 }
 function slowly() { $("wait").textContent = S.reading && Date.now() - S.since > 12000 ? "This computer's security settings make reading slower, so this can take a minute or two. Keep this tab open. You can choose the date while you wait." : "Loading your freight. You can choose the date while you wait."; }
 // Something to send whoever looks after this page. Nothing about the loads is in it.
-const details = () => [`DAT mass upload ${PAGE_VERSION}, ${location.protocol === "file:" ? "saved copy" : "website"}`, S.stuck?.about, `reader: ${Reader.how || "none"}`, ...[...new Set(Reader.trouble)].map(t => `- ${t}`), navigator.userAgent, `screen ${screen.width}x${screen.height} at ${devicePixelRatio}x`].filter(Boolean).join("\n");
+const details = () => [`DAT mass upload (${ACCOUNT}) ${PAGE_VERSION}, ${location.protocol === "file:" ? "saved copy" : "website"}`, S.stuck?.about, `reader: ${Reader.how || "none"}`, ...[...new Set(Reader.trouble)].map(t => `- ${t}`), navigator.userAgent, `screen ${screen.width}x${screen.height} at ${devicePixelRatio}x`].filter(Boolean).join("\n");
 // Before asking a person about an unclear city, zoom in on that spot and read it again.
 async function secondLook(shot, r) {
   const H = r.textHeight, clear = side => r.loads.filter(l => !needs(l[side])).map(l => l[side].box);
@@ -254,7 +254,7 @@ function download() {
 // One truck rolls out for every load in the file: vans pull a trailer, Power Only runs as a tractor.
 function convoy() {
   const road = $("convoy"); if (matchMedia("(prefers-reduced-motion: reduce)").matches || !road.animate) return;
-  const train = el("div", { className: "train" }, S.loads.slice(0, 14).reverse().map(l => rig(l.van, false))); road.replaceChildren(train); road.classList.add("go");
+  const train = el("div", { className: "train" }, S.loads.slice(0, 14).reverse().map(l => rig(l.van, false))); road.replaceChildren(train); road.classList.add("go"); dispatchEvent(new Event("shipped"));
   const w = train.offsetWidth, run = train.animate([{ transform: `translateX(${-w}px)` }, { transform: `translateX(${innerWidth + 20}px)` }], { duration: Math.min(6500, 1500 + (w + innerWidth) * 1.1), easing: "cubic-bezier(.45,.1,.7,.9)" });
   run.onfinish = () => { if (road.firstChild === train) { road.classList.remove("go"); road.replaceChildren(); } };
 }

@@ -8,6 +8,7 @@
   },
   "license": "ISC",
   "devDependencies": {
+    "@fontsource/jost": "^6.0.1",
     "@fontsource/overpass": "^6.0.1",
     "@fontsource/roboto": "^6.0.1",
     "@fontsource/saira-stencil-one": "^6.0.1",

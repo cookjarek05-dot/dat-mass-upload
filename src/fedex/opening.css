@@ -1,0 +1,29 @@
+/* ---- Opening ---- */
+#splash{position:fixed;inset:0;z-index:50;background:#22074a;overflow:hidden;color:#fff}
+#splash.calm{opacity:0;transition:opacity .25s}
+.scene{position:absolute;inset:-20px;background:linear-gradient(#16042f 0,#2f0c62 34%,#5a1c9c 60%,#a5408f 74%,#ff7a2e 86%,#ffb673 90%)}
+.stars{position:absolute;inset:0 0 45%;background-image:radial-gradient(circle,#fff 0 1.300px,transparent 1.800px),radial-gradient(circle,#d9c4ff 0 1px,transparent 1.500px),radial-gradient(circle,#ffd2ad 0 1.200px,transparent 1.700px);background-size:190px 170px,130px 110px,270px 230px;background-position:20px 30px,70px 80px,140px 10px;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);animation:twinkle 4s ease-in-out infinite}
+.stars.two{background-position:110px 120px,10px 40px,40px 170px;animation-delay:-2s}@keyframes twinkle{50%{opacity:.35}}
+.dawn{position:absolute;left:50%;bottom:9%;width:min(150vw,1700px);height:46vh;transform:translateX(-50%);background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(255,196,128,.95),rgba(255,120,40,.55) 34%,rgba(255,98,0,0) 72%)}
+/* planes lined up to land */
+.queue{position:absolute;inset:0}.queue i{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff6e6;box-shadow:0 0 14px 5px rgba(255,220,170,.75);left:calc(4% + var(--n)*7.500%);top:calc(12% + var(--n)*6%);animation:land 9s linear infinite}
+.queue i:nth-child(1){--n:0}.queue i:nth-child(2){--n:1}.queue i:nth-child(3){--n:2}.queue i:nth-child(4){--n:3}@keyframes land{to{transform:translate(calc((100vw + 40px)*.075),calc((100vh + 40px)*.06))}}
+.far,.near{position:absolute;bottom:14%;left:-2%;width:190%;height:23vh;overflow:visible}.near{height:17vh}
+.tarmac{position:absolute;left:0;right:0;bottom:0;height:calc(14% + 3px);background:linear-gradient(#2a1546,#150829);border-top:5px solid #3d2263}
+.dashes{position:absolute;left:0;right:0;top:44%;height:6px;background:repeating-linear-gradient(90deg,#fff 0 80px,transparent 80px 160px);opacity:.7}
+.lights{position:absolute;left:0;right:0;top:4px;height:20px;background:radial-gradient(circle at 40px 9px,#fff 0 3px,rgba(255,160,80,.75) 4px,rgba(255,98,0,0) 11px) 0 0/80px 20px repeat-x}
+#sign{position:absolute;left:50%;top:31vh;width:min(720px,76vw,96vh);aspect-ratio:22.600/7.500;transform:translate(-50%,-50%);will-change:transform;z-index:6;--fed:#fff;--ex:#ff6200;filter:drop-shadow(0 0 34px rgba(255,140,70,.4))}
+#sign svg{width:100%;height:100%;overflow:visible}
+#arrow{fill:#fff;opacity:0;animation:hint 3.400s ease-in-out 1s infinite}@keyframes hint{0%,55%,100%{opacity:0}72%,82%{opacity:1}}
+.hello{position:absolute;left:16px;right:16px;top:calc(31vh + min(119px,12.600vw,16vh) + 4.500vh);text-align:center;z-index:2}
+.name{font:800 italic clamp(27px,5vh,46px)/1.100 var(--stencil);letter-spacing:-.01em;text-shadow:0 2px 18px rgba(20,4,47,.55)}
+#open{display:inline-flex;align-items:center;justify-content:center;gap:16px;margin-top:3.400vh;min-width:230px;padding:14px 34px 16px 40px;border:0;border-radius:14px;background:#ff6200;color:#1b0733;font:800 clamp(24px,3.600vh,32px)/1.100 var(--stencil);box-shadow:0 0 0 5px rgba(255,255,255,.95),0 14px 44px rgba(20,4,47,.6);transition:transform .16s,background .16s}
+#open svg{width:30px;height:24px;fill:currentColor;transition:transform .2s cubic-bezier(.3,1.600,.5,1)}#open:hover svg{transform:translateX(7px)}
+#open:hover{transform:scale(1.050);background:#ff7a26}#open:active{transform:scale(.94)}#open:focus-visible{outline:4px solid #ffb27a;outline-offset:9px;border-radius:14px}
+.fine{position:absolute;left:16px;right:16px;bottom:max(8px,1.600vh);text-align:center;font-size:14px;line-height:1.300;color:#e9def8;z-index:2;text-wrap:balance}
+#jetliner{position:absolute;left:0;top:0;overflow:visible;visibility:hidden;will-change:transform;z-index:4;transform-origin:0 0}
+#ring{position:absolute;left:0;top:0;width:60px;height:60px;border-radius:50%;border:5px solid #ffd9b8;opacity:0;z-index:5}
+#wipe{position:fixed;left:0;top:-2px;bottom:-2px;width:190px;display:flex;visibility:hidden;z-index:51;pointer-events:none;will-change:transform}
+#wipe i{flex:1.200;background:#4d148c}#wipe i:nth-child(2){background:#fff;flex:.25}#wipe i:nth-child(3){background:#ff6200;flex:.8}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:52;pointer-events:none}
+.intro #app{visibility:hidden}.intro.arrive #app{visibility:visible}

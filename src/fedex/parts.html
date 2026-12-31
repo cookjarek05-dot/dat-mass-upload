@@ -1,0 +1,48 @@
+<!-- Everything on the page that is only for this account. Each part goes where {{NAME}} is in src/page.html. -->
+<!--@COLOR-->#4d148c
+<!--@TITLE-->DAT mass upload - FedEx loads
+<!--@LOGO-->
+    <svg class="tile" viewBox="0 8.600 21.800 6.700" role="img" aria-label="FedEx"><use href="#badge-shapes"/></svg>
+<!--@ACCOUNT-->FedEx loads
+<!--@DOOR1-->Gate 1
+<!--@DOOR2-->Gate 2
+<!--@GROUND-->
+    <div class="ground" aria-hidden="true">
+      <svg class="prop lift"><use href="#uld"/></svg><svg class="prop stack"><use href="#stackup"/></svg>
+      <div class="belt"><div class="parcels"><svg viewBox="0 0 1040 64"><use href="#parcels"/></svg><svg viewBox="0 0 1040 64"><use href="#parcels"/></svg><svg viewBox="0 0 1040 64"><use href="#parcels"/></svg><svg viewBox="0 0 1040 64"><use href="#parcels"/></svg><svg viewBox="0 0 1040 64"><use href="#parcels"/></svg></div><i class="rubber"></i><i class="rollers"></i></div>
+      <div class="scan"><i></i></div><div class="scan two"><i></i></div>
+    </div>
+<!--@NOTE-->Internal dispatch tool for our FedEx loads. Not an official FedEx website.
+<!--@LOADING--><div class="road"><i class="stop"></i><i class="stop end"></i><svg class="rig" viewBox="0 0 900 260" aria-hidden="true"><use href="#jet"/></svg></div>
+<!--@OPENING-->
+<div id="splash">
+  <div class="scene">
+    <div class="stars"></div><div class="stars two"></div><div class="dawn"></div>
+    <div class="queue"><i></i><i></i><i></i><i></i></div>
+    <svg class="far" aria-hidden="true" viewBox="0 0 3200 260" preserveAspectRatio="xMinYMax slice"><use href="#hub" width="1600" height="260"/><use href="#hub" x="1600" width="1600" height="260"/></svg>
+    <svg class="near" aria-hidden="true" viewBox="0 0 3200 200" preserveAspectRatio="xMinYMax slice"><use href="#ramp" width="1600" height="200"/><use href="#ramp" x="1600" width="1600" height="200"/></svg>
+    <div class="tarmac"><div class="dashes"></div><div class="lights"></div></div>
+  </div>
+  <div id="sign"><svg viewBox="-0.400 8.200 22.600 7.500" role="img" aria-label="FedEx"><defs><linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" x2="5" y1="0" y2="2"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="letters"><path d="M0 8.741h12.460V15.300H0z"/><path d="M12.460 8.741h3.527v2.186h5.753l-1.815 2.047 1.832 2.055H12.460z"/></clipPath></defs><use href="#badge-shapes"/><path id="arrow" d="M14.099 13.367h1.904v1.556l1.724-1.941-1.724-1.948v1.506h-1.904z"/></svg></div>
+  <div class="hello">
+    <p class="name">DAT mass upload</p>
+    <button id="open" type="button">Open<svg viewBox="0 0 30 24" aria-hidden="true"><path d="M0 8.500h14V1l15 11-15 11v-7.500H0z"/></svg></button>
+  </div>
+  <p class="fine">Internal dispatch tool for our FedEx loads. Not an official FedEx website.</p>
+  <svg id="jetliner" viewBox="0 0 900 260" aria-hidden="true">
+    <defs><clipPath id="painted"><rect id="paint" x="-60" y="-60" width="0" height="380"/></clipPath>
+    <radialGradient id="burn"><stop stop-color="#fff"/><stop offset=".3" stop-color="#ffd9a8"/><stop offset=".65" stop-color="#ff6200" stop-opacity=".75"/><stop offset="1" stop-color="#a03bff" stop-opacity="0"/></radialGradient></defs>
+    <g id="craft">
+      <use href="#jet-far" width="900" height="260"/>
+      <g id="gear"><path stroke="#9d90b5" stroke-width="7" d="M408 172v62M788 170v62"/><path stroke="#c3b8d8" stroke-width="4" d="M408 186l-26 -10M788 190l18 -18"/><path stroke="#5f5179" stroke-width="6" stroke-linecap="round" d="M382 238h52"/><g class="w" data-x="382" data-r="12"><use href="#wheel" x="-12" y="-12" width="24" height="24"/></g><g class="w" data-x="408" data-r="12"><use href="#wheel" x="-12" y="-12" width="24" height="24"/></g><g class="w" data-x="434" data-r="12"><use href="#wheel" x="-12" y="-12" width="24" height="24"/></g><g class="w" data-x="788" data-r="12"><use href="#wheel" x="-12" y="-12" width="24" height="24"/></g></g>
+      <use href="#jet-body" width="900" height="260"/>
+      <g clip-path="url(#painted)"><use href="#jet-livery" width="900" height="260"/></g>
+      <g id="decal" transform="translate(528 40) scale(8.200)" visibility="hidden"><use href="#badge-shapes"/></g>
+      <g id="flame" opacity="0"><ellipse cx="0" cy="0" rx="150" ry="17" fill="url(#burn)"/></g>
+      <use href="#jet-wing" width="900" height="260"/>
+      <circle id="beacon" cx="470" cy="106" r="4" fill="#ff3b1f"/>
+    </g>
+  </svg>
+  <div id="ring"></div>
+</div>
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>

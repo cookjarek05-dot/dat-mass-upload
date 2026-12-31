@@ -1,0 +1,24 @@
+<symbol id="jet-far" viewBox="0 0 900 260" overflow="visible"><path fill="#8c7fa6" d="M530 176q0-7 9-7.500l54-2.500q14 0 15 8v20q-1 9-15 9l-50-3q-13-1-13-8z"/><path fill="#5f5179" d="M592 166q16 0 16 18.500T592 203z"/><path fill="#a99dc0" d="M560 156 690 128l22 4-96 32z"/></symbol>
+<symbol id="jet-body" viewBox="0 0 900 260" overflow="visible">
+<path fill="#f3f0f8" d="M70 114 27 15q-2-8 7-8h40q8 0 13 7l58 74q18 19 60 20l20 12z"/>
+<path fill="#fff" d="M14 118C60 110 130 108 200 108H752c60 0 100 14 126 35q10 9 0 16c-20 11-58 15-108 15H330C230 174 120 152 20 128q-10-5-6-10z"/>
+<path fill="#ddd5ea" d="M11 124q3 3 9 4c100 24 210 46 310 46H770c50 0 88-4 108-15q7-5 4-10c-26 11-72 14-122 14H336C236 163 120 142 11 124z"/>
+<path fill="#c3b8d8" d="M60 141c90 18 190 33 270 33H770c36 0 66-2 88-8-26 3-60 3-98 3H330C240 169 140 155 60 141z"/>
+<path fill="#1b0c33" d="M820 121.500 842 125q14 4 24 13.500l-24-1.500-22-4q-3-1-3-5t3-6.500z"/><path stroke="#fff" stroke-width="2" d="M833 122.500v14M846 125.500v12"/><path fill="#8f7fb5" d="M822 123.500l9 1.400-4 8.300-5-.900q-1.800-.500-1.800-4.300t1.800-4.500z" opacity=".8"/>
+<g fill="none" stroke="#d3c9e3" stroke-width="1.600"><path d="M448 114v50M742 112h34v46h-34zM320 116h84v42h-84zM856 134q8 8 6 30"/></g><circle cx="794" cy="133" r="3" fill="#1b0c33"/><circle cx="806" cy="133" r="3" fill="#1b0c33"/>
+</symbol>
+<symbol id="jet-livery" viewBox="0 0 900 260" overflow="visible">
+<path fill="#4d148c" d="M70 114 27 15q-2-8 7-8h40q8 0 13 7l58 74q18 19 60 20l20 12z"/><path fill="#6a2bb3" d="M27 15q-2-8 7-8h40q8 0 13 7l5 6H29z"/>
+<path fill="#4d148c" d="M14 118C60 110 130 108 200 108h74c-32 14-58 34-68 57-70-9-130-25-186-37q-10-5-6-10z"/><path fill="#370a69" d="M11 124q3 3 9 4c56 12 116 28 186 37l4-8C140 147 70 134 11 124z"/>
+<path fill="#ff6200" d="M274 108h20c-33 15-60 36-70 59.500l-18-2.500c10-23 36-43 68-57z"/>
+<g style="--fed:#fff" transform="translate(47 11) scale(2.750)"><use href="#badge-shapes"/></g>
+</symbol>
+<symbol id="jet-wing" viewBox="0 0 900 260" overflow="visible">
+<path fill="#4d148c" d="M124 134 26 108q-6-2-14-2H-8q-8 0-4 5l66 24q36 10 62 5z"/><path fill="#7b45bd" d="M124 134 26 108q-6-2-14-2H-8q-5 0-5 2 34 2 137 26z"/>
+<path fill="#9d90b5" d="M470 158h54l-6 20-54 2z"/>
+<path fill="#e9e4f1" d="M578 157 306 187q-20 3-34 1.500-10-1-4-5L398 157z"/><path fill="#b7abcd" d="M268 183.500q-6 4 4 5 14 1.500 34-1.500l272-30-6-1-262 25q-26 3-42 2.500z"/>
+<path fill="#4b3f63" d="M432 186l-20 5q-5 1.500-5 5t5 4.500l20 4z"/>
+<path fill="#fff" d="M428 184q0-8 11-8.500l80-3.500q20 0 22 9v26q-2 10-22 10l-74-5q-17-1-17-10z"/><path fill="#ddd5ea" d="M428 200q0 11 17 12l74 5q20 0 22-10v-5q-60 6-113-2z"/><path fill="#4d148c" d="M452 175l14-.6v40.200l-14-1z"/><path fill="#ff6200" d="M466 174.400l5-.2v41l-5-.6z"/>
+<path fill="#cfc5e0" d="M522 172q22 0 22 22.500T522 217q9-10 9-22.500T522 172z"/><path fill="#2b1748" d="M530 177q10 2 10 17.500T530 212q4-8 4-17.500T530 177z"/>
+</symbol>
+<symbol id="jet" viewBox="0 0 900 260" overflow="visible"><use href="#jet-far" width="900" height="260"/><use href="#jet-body" width="900" height="260"/><use href="#jet-livery" width="900" height="260"/><g transform="translate(528 40) scale(8.200)"><use href="#badge-shapes"/></g><use href="#jet-wing" width="900" height="260"/></symbol>

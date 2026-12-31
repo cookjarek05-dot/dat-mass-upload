@@ -20,7 +20,7 @@ const Reader = (() => {
   // The basic engine is a separate file, fetched only by computers that need it.
   function basicEngine() {
     const load = src => new Promise((yes, no) => { const s = document.createElement("script"); s.src = src; s.onload = () => { s.remove(); self.BASIC_READER ? yes() : no(new Error("empty")); }; s.onerror = () => { s.remove(); no(new Error("couldn't download the basic reader")); }; document.head.append(s); });
-    return (self.BASIC_READER ? Promise.resolve() : within(load("basic-reader.js"), 60000, "the basic reader took too long to download").catch(() => within(load(LIVE_SITE + "basic-reader.js"), 60000, "the basic reader took too long to download"))).then(() => text(packed(self.BASIC_READER[0])));
+    return (self.BASIC_READER ? Promise.resolve() : within(load(BASIC_AT), 60000, "the basic reader took too long to download").catch(() => within(load(LIVE_SITE + BASIC_AT), 60000, "the basic reader took too long to download"))).then(() => text(packed(self.BASIC_READER[0])));
   }
   async function background(engine, data, plain) {
     const url = URL.createObjectURL(new Blob([`postMessage({alive:1});\n${engine}\n;${startReader}

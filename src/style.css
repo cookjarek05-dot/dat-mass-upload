@@ -129,33 +129,7 @@ footer::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;back
 #convoy{position:absolute;left:0;right:0;bottom:100%;height:74px;overflow:hidden;pointer-events:none;visibility:hidden}
 #convoy.go{visibility:visible}#convoy .train{position:absolute;bottom:-3px;left:0;display:flex;gap:26px;align-items:flex-end;transform:translateX(-100%)}#convoy svg{height:58px;width:221px}#convoy svg.bob{width:96px}
 
-/* ---- Opening ---- */
-#splash{position:fixed;inset:0;z-index:50;background:var(--hd);overflow:hidden;color:#fff}
-#splash.calm{opacity:0;transition:opacity .25s}
-.scene{position:absolute;inset:-20px}
-.sun{position:absolute;left:50%;top:37%;width:min(118vh,980px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffa15c 0 38%,#ff8a3a 38.3% 53%,#fe7620 53.3% 70%)}
-.far,.near{position:absolute;bottom:14%;left:-2%;width:190%;height:22vh;overflow:visible}.near{height:17vh}
-.tarmac{position:absolute;left:0;right:0;bottom:0;height:calc(14% + 3px);background:var(--tar);border-top:8px solid #55493f}
-.dashes{position:absolute;left:0;right:0;top:34%;height:7px;background:repeating-linear-gradient(90deg,#fff 0 70px,transparent 70px 130px);opacity:.85}
-.hoist{position:absolute;left:50%;top:0;height:calc(33vh - min(150px,17vh));width:min(210px,25vh);transform:translate(-50%,0);transform-origin:50% -40vh;animation:sway 5s ease-in-out infinite}
-.hoist i{position:absolute;top:-40vh;bottom:14px;width:5px;left:18%;background:var(--ink)}.hoist i+i{left:auto;right:18%}
-.hoist b{position:absolute;left:0;right:0;bottom:-4px;height:24px;border-radius:6px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 14px,var(--ink) 14px 28px);border:4px solid var(--ink)}
-#hdsign{position:absolute;left:50%;top:33vh;width:min(300px,34vh);aspect-ratio:1;margin:calc(min(300px,34vh)/-2) 0 0 calc(min(300px,34vh)/-2);background:#fff;padding:9px;border-radius:12px;box-shadow:0 0 0 4px var(--ink);will-change:transform;z-index:6;transform-origin:50% 50%;animation:swing 5s ease-in-out infinite}
-#hdsign svg{width:100%;height:100%;border-radius:4px}
-@keyframes sway{0%,100%{transform:translate(-50%,0) rotate(-1.1deg)}50%{transform:translate(-50%,0) rotate(1.1deg)}}
-@keyframes swing{0%,100%{transform:translateX(1.35vh) rotate(-1.1deg)}50%{transform:translateX(-1.35vh) rotate(1.1deg)}}
-.hello{position:absolute;left:16px;right:16px;top:calc(33vh + min(150px,17vh) + 3.2vh);text-align:center;z-index:2}
-.name{font:400 clamp(30px,6.4vh,58px)/1 var(--stencil)}
-#open{margin-top:2.6vh;min-width:220px;padding:17px 40px 12px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:400 clamp(24px,3.6vh,32px)/1.1 var(--stencil);box-shadow:0 0 0 5px #fff;transition:transform .16s,background .16s}
-#open:hover{transform:scale(1.06);background:#000}#open:active{transform:scale(.94)}#open:focus-visible{outline:4px solid #fff;outline-offset:9px;border-radius:12px}
-.fine{position:absolute;left:16px;right:16px;bottom:max(8px,1.6vh);text-align:center;font-size:14px;line-height:1.3;color:#fff;z-index:2;text-wrap:balance}
-#truck{position:absolute;left:0;top:0;visibility:hidden;will-change:transform;z-index:4;transform-origin:0 0}
-#ring{position:absolute;left:0;top:0;width:60px;height:60px;border-radius:50%;border:5px solid #fff;opacity:0;z-index:5}
-#wipe{position:fixed;left:0;top:-2px;bottom:-2px;width:210px;display:flex;visibility:hidden;z-index:51;pointer-events:none;will-change:transform}
-#wipe i{flex:1;background:var(--hd)}#wipe i:nth-child(2){background:repeating-linear-gradient(-45deg,var(--yellow) 0 34px,var(--ink) 34px 68px);flex:1.3}#wipe i:nth-child(3){background:#fff}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:52;pointer-events:none}
-.intro #app{visibility:hidden}.intro.arrive #app{visibility:visible}
-
+/*OPENING*/
 @media(max-height:760px){.paste .pic{width:56px;height:56px}.inside{gap:7px;padding-block:8px}}
 @media(hover:none) and (pointer:coarse){.touch{display:inline}p.touch{display:block}#pastehelp,.big .off,#paste:focus~.inside .on,.lamp{display:none}}
 @media(min-width:1001px) and (max-width:1300px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.95fr);gap:24px}.load{gap:8px}.tick{padding:4px 8px;font-size:14px}.kind,.kind svg{width:78px}.kind svg{height:21px}.kind{font-size:13px}.pin{min-width:17px;height:17px;padding:2px 3px 0;border-width:1px;font-size:10px;line-height:13px}}

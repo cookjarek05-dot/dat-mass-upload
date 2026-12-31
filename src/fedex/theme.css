@@ -1,0 +1,61 @@
+
+/* ==== FedEx: purple and orange, set at the overnight air hub ==== */
+:root{--hd:#4d148c;--deep:#370a69;--burnt:#5a1da6;--ink:#1b0c33;--soft:#5d5470;--line:#e2dbec;--tar:#1c0b33;--yellow:#ff8a3c;--pale:#fff3e8;--wash:#f3ecfc;--kraft:#fff;--stencil:Jost,Futura,"Century Gothic",sans-serif;--go:#ff6200}
+h1,h2{font-weight:800;letter-spacing:-.015em}h2{font-size:29px}
+header{background:linear-gradient(100deg,#3d0e73,#4d148c 45%,#6a24b4)}
+.tile{width:112px;height:35px;border:0;border-radius:0;background:none;--fed:#fff}
+h1{font-size:27px;font-style:italic;padding-left:16px;border-left:3px solid rgba(255,255,255,.35)}
+.acct{background:var(--go);color:var(--ink)}
+.yard{background:linear-gradient(#4d148c,#7a35c4)}
+.wall{background:repeating-linear-gradient(90deg,#fbf9fe 0 38px,#ece5f5 38px 40px);border-top:12px solid var(--ink);position:relative}
+.wall::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--go) 0 38%,#ffb27a 50%,var(--go) 62%);background-size:260% 100%;animation:led 5s linear infinite}@keyframes led{from{background-position-x:160%}to{background-position-x:-100%}}
+.sign b{font-size:21px;font-weight:800;padding:7px 14px 8px;background:var(--hd)}.sign span{padding-top:2px}
+.lamp{background:#a398b5;border-color:var(--ink)}
+.bay{border-color:var(--hd);border-radius:14px 14px 0 0}
+.bay::after{background:repeating-linear-gradient(-45deg,var(--go) 0 18px,#fff 18px 24px,var(--hd) 24px 42px,#fff 42px 48px)}
+#paste{border-color:#b9a9d1}#paste:hover{background:#fbf8ff}#paste:focus,.over #paste{border-color:var(--go);background:#fff7f0}
+.caret{background:var(--go)}
+.roll{background:url(art/label.svg) 50% 44%/min(74%,430px) no-repeat,repeating-linear-gradient(#fff 0 27px,#ddd3ea 27px 30px);border-bottom-color:var(--hd)}
+/* Conveyor belt with packages going under the scanners */
+.ground{background:var(--tar)}.ground::before{height:14px;background:#3a2459}.ground::after{display:none}
+.belt{position:absolute;inset:0;overflow:hidden}
+.belt .parcels{position:absolute;left:-1040px;top:12px;display:flex;animation:belt 20s linear infinite}.belt .parcels svg{width:1040px;height:64px;flex:none}@keyframes belt{to{transform:translateX(1040px)}}
+.rubber{position:absolute;left:0;right:0;top:76px;height:9px;background:repeating-linear-gradient(90deg,#5d4a80 0 40px,#46336a 40px 52px);animation:rubber 1s linear infinite}@keyframes rubber{to{background-position-x:52px}}
+.rollers{position:absolute;left:0;right:0;top:86px;height:26px;background:radial-gradient(circle at 16px 11px,#ff6200 0 2.500px,#8b79ad 3px 8px,transparent 9px) 0 0/32px 26px repeat-x,linear-gradient(#2b1650,#180930)}
+.scan{position:absolute;left:23%;top:-4px;width:58px;height:92px;border:8px solid var(--go);border-bottom:0;border-radius:10px 10px 0 0;z-index:2}.scan.two{left:77%}
+.scan i{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.500px;background:#fff;box-shadow:0 0 12px 5px rgba(255,98,0,.85),0 0 34px 14px rgba(255,98,0,.4);animation:scan 1.300s ease-in-out infinite alternate}@keyframes scan{from{transform:translateX(-15px)}to{transform:translateX(15px)}}
+.lift{width:112px;height:90px;top:-88px;right:max(4px,calc((100vw - 1240px)/2 - 126px))}.stack{width:124px;height:94px;top:-93px;left:max(4px,calc((100vw - 1240px)/2 - 126px))}
+.steps .wide{height:33px}
+.text.light:hover{color:#ffc79f}
+.solid{background:var(--hd)}.solid:hover{background:var(--deep)}
+/* The screenshot sits on a shipping label */
+.board{padding:58px 14px 40px;border:3px solid var(--hd);border-radius:14px;background:url(art/label.svg) 14px 15px/98px 30px no-repeat,linear-gradient(#fff,#fff)}
+.board::before{top:14px;left:auto;right:14px;margin:0;width:42%;height:30px;border-radius:4px;box-shadow:none;background:linear-gradient(100deg,var(--hd) 0 58%,transparent 58.400% 61%,var(--go) 61.400%)}
+.board::after{content:"";position:absolute;left:14px;right:14px;bottom:12px;height:18px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 14px,transparent 14px 16px,var(--ink) 16px 17px,transparent 17px 21px);opacity:.85}
+.shot canvas{border:1px solid var(--line)}
+.pin.off{background:#6f6584}.pin.hot{background:var(--go);color:var(--ink);border-color:var(--ink)}
+/* Reading: the jet flies from pickup to delivery */
+.road{height:104px;background:radial-gradient(circle,#fff 0 1px,transparent 1.500px) 10px 8px/74px 46px,radial-gradient(circle,#c9aef0 0 1px,transparent 1.500px) 40px 26px/110px 62px,linear-gradient(#22074a,#4d148c 70%,#7a35c4)}
+.road::before{left:34px;right:34px;bottom:33px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 12px,transparent 12px 24px);animation:none}
+.road::after{inset:auto auto 32px 34px;height:6px;width:calc((100% - 212px)*var(--p)/100 + 40px);border:0;border-radius:4px;background:linear-gradient(90deg,rgba(255,98,0,.15),var(--go));opacity:1}
+.road .rig{width:180px;height:52px;bottom:18px;left:calc((100% - 212px)*var(--p)/100 + 30px);z-index:2;animation:cruise 2.600s ease-in-out infinite}@keyframes cruise{50%{transform:translateY(-4px) rotate(-1.200deg)}}
+.stop{position:absolute;left:22px;bottom:23px;width:22px;height:22px;border-radius:50%;border:6px solid #fff;background:var(--go);z-index:1}.stop.end{left:auto;right:22px;background:#4d148c}
+/* Loads */
+.tick:hover{border-color:#8f80a8}.load:not(.asking):hover{background:#faf7fe}.van:not(.asking),.load.van:hover{background:var(--wash)}
+.lane .ico{color:var(--go)}.edit:hover{background:#ebe3f5}.num{font-size:18px;font-weight:800}
+.field input,#notes,#details{border-color:#8f80a8}
+.days button::before,.days button::after{background:#8f80a8}.days button{background:linear-gradient(var(--hd) 0 14px,#fff 14px);border-color:var(--hd)}
+.days [aria-pressed=true]{background:linear-gradient(var(--go) 0 14px,var(--hd) 14px)}
+#got canvas{border-color:#d9c3b0}
+.working.over::after{font-weight:800}
+/* Runway along the bottom */
+footer{background:linear-gradient(90deg,#1c0b33,#36106a)}
+footer::before{top:-3px;height:14px;background:radial-gradient(circle at 20px 7px,#fff 0 2px,var(--go) 3px 4px,rgba(255,98,0,0) 8px) 0 0/40px 14px repeat-x}
+#sub{color:#d3c4ea}
+#get{background:var(--go);color:var(--ink)}#get.wait{background:#4b3a69;color:#e3d9f2}
+.liftoff{position:fixed;left:0;bottom:70px;width:min(560px,78vw);z-index:6;pointer-events:none;overflow:visible}
+@media(min-width:1001px) and (max-width:1300px){.board{padding:52px 12px 36px}.board::before{height:26px}}
+@media(max-width:1480px){.scan{display:block}}
+@media(max-width:760px){.tile{width:88px;height:27px}h1{font-size:20px;padding-left:12px}.belt .parcels{top:-2px}.rubber{top:62px}.rollers{top:71px}.scan{height:76px;top:-12px}.scan.two{display:none}.scan{left:64%}.steps .wide{height:22px}}
+@media(max-width:600px){.tile{width:78px;height:24px}h1{font-size:18px;padding-left:10px;border-left-width:2px}header .text{white-space:nowrap}.name{font-size:clamp(25px,4.400vh,36px)}h2{font-size:24px}.road .rig{width:140px;height:41px;bottom:22px}.board::before{width:38%}}
+@media(prefers-reduced-motion:reduce){.belt .parcels{left:-200px}}

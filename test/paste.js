@@ -1,7 +1,8 @@
 // Every way to get a screenshot in, using the real clipboard and real key presses. Needs the table shot (node test/run.js table).
+const PAGE=process.env.PAGE||'index.html'; // PAGE=fedex/index.html tests the FedEx page
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http');const T=require('os').tmpdir()+'/dat-tests/',shot=T+'shots/table-1.png',b64=fs.readFileSync(shot).toString('base64');
 (async()=>{
- const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream('index.html').pipe(r)}).listen(0);const url=`http://localhost:${srv.address().port}/`;
+ const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream(PAGE).pipe(r)}).listen(0);const url=`http://localhost:${srv.address().port}/`;
  const b=await chromium.launch();const ok=(n,v)=>{console.log(v?'  ok  ':' FAIL ',n);if(!v)process.exitCode=1};
  const page=async(opt={},perms=['clipboard-read','clipboard-write'])=>{const c=await b.newContext({viewport:{width:1366,height:768},...opt});await c.grantPermissions(perms,{origin:url});const p=await c.newPage();p.files=0;p.errs=[];p.on('filechooser',()=>p.files++);p.on('pageerror',e=>p.errs.push(e.message));await p.goto(url);return p};
  const copy=(p,what)=>p.evaluate(async([what,b64])=>{const items=what==='image'?{'image/png':new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'image/png'})}:{'text/plain':new Blob([what],{type:'text/plain'})};await navigator.clipboard.write([new ClipboardItem(items)])},[what,b64]);

@@ -1,7 +1,8 @@
+const PAGE=process.env.PAGE||'index.html'; // PAGE=fedex/index.html tests the FedEx page
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path'),{execFileSync}=require('child_process'),assert=require('assert');
 const T=require('os').tmpdir()+'/dat-tests/',shot=T+'shots/table-1.png';
 (async()=>{
- const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream('index.html').pipe(r)}).listen(0);const url=`http://localhost:${srv.address().port}/`;
+ const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream(PAGE).pipe(r)}).listen(0);const url=`http://localhost:${srv.address().port}/`;
  const b=await chromium.launch(),c=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),p=await c.newPage();const out=[],errs=[];p.on('request',r=>{if(/^http/.test(r.url())&&!r.url().startsWith(url))out.push(r.url())});p.on('pageerror',e=>errs.push(e.message));
  const ok=(n,v)=>{console.log(v?'  ok  ':' FAIL ',n);if(!v)process.exitCode=1};const txt=s=>p.textContent(s);
  await p.goto(url);await p.screenshot({path:T+'ui-start.png'});
